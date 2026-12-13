@@ -584,14 +584,14 @@ codecraftai-xmodules = ">=1.0.0,<2.0.0"
 
 [[package]]
 name = "codecraftai-webworks"
-version = "1.7.0"
+version = "1.8.2"
 description = "Code Craft AI - WebWorks"
 optional = false
 python-versions = "<4.0,>=3.10"
 groups = ["main"]
 files = [
-    {file = "codecraftai_webworks-1.7.0-py3-none-any.whl", hash = "sha256:2a94aa418d61a1424dc79c945fcea47ca410e4aefb5f4891ca1da92cd0be0d1f"},
-    {file = "codecraftai_webworks-1.7.0.tar.gz", hash = "sha256:14fd3fbedd95406788ccd3c63dc3fb78fdbb76520f8a104b7105592d2df26288"},
+    {file = "codecraftai_webworks-1.8.2-py3-none-any.whl", hash = "sha256:ef192155c8addca3d0f9a12d66d203e5dbdce6da5bf3ccfa14a9acf279484a2f"},
+    {file = "codecraftai_webworks-1.8.2.tar.gz", hash = "sha256:b8be9c19cb2930bfe9d137d560d069b3398bd64cfc5322811354cc986bc40507"},
 ]
 
 [package.dependencies]
@@ -2202,4 +2202,4 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "8705cdd2e2a5bd1f37e9eb9bd7e0a12a31d451be01a3a99be2e07de4800bf22d"
+content-hash = "4623557717cca4b004d7f319b6a86418344915dd13cca265b5362d1831b3e772"
