@@ -409,6 +409,7 @@ class PycAlertRules extends HTMLElement {
     const create_button = document.createElement("mj-button");
     create_button.classList.add("pyc-metrics__button");
     create_button.setAttribute("type", "button");
+    create_button.setAttribute("variant", "primary");
     create_button.setAttribute("data-role", "create-toggle");
     hide_unless_may(create_button, "system:metric_alerts.write");
     create_button.textContent = "Create Alert Rule";

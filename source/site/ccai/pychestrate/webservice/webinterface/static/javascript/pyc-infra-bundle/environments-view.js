@@ -444,6 +444,7 @@ class PycEnvironments extends HTMLElement {
     const register_button = document.createElement("mj-button");
     register_button.classList.add("pyc-infra__button");
     register_button.setAttribute("type", "button");
+    register_button.setAttribute("variant", "primary");
     register_button.setAttribute("data-role", "register-toggle");
     hide_unless_may(register_button, "system:environments.write");
     register_button.textContent = "Register Environment";
@@ -850,6 +851,7 @@ class PycEnvironments extends HTMLElement {
         width: "16rem",
         render: (environment) => {
           const name = document.createElement("a");
+          name.style.color = "var(--pyc-color-accent-on-surface)";
           name.classList.add("pyc-infra__env-name", "pyc-infra__run-link");
           name.setAttribute("data-role", "environment-link");
           name.setAttribute(
@@ -912,6 +914,7 @@ class PycEnvironments extends HTMLElement {
           // which says whether a check can start and shows the
           // drift history (a row button dead-ended on a 409).
           const view_link = document.createElement("a");
+          view_link.style.color = "var(--pyc-color-accent-on-surface)";
           view_link.classList.add("pyc-infra__run-link", "pyc-infra__row-action");
           view_link.setAttribute("data-role", "view-environment");
           view_link.setAttribute(

@@ -150,7 +150,7 @@ class PycExtensionRegistry extends HTMLElement {
     const refresh_button = document.createElement("mj-button");
     refresh_button.classList.add("pyc-admin__button");
     refresh_button.setAttribute("type", "button");
-    refresh_button.setAttribute("variant", "tertiary");
+    refresh_button.setAttribute("variant", "secondary");
     refresh_button.setAttribute("data-role", "refresh");
     refresh_button.textContent = "Refresh";
     refresh_button.addEventListener("click", () => {
@@ -331,7 +331,10 @@ class PycExtensionRegistry extends HTMLElement {
     status_badge.textContent = mount_words.label;
     status_badge.setAttribute("title", mount_words.hint);
     registry_status.appendChild(status_badge);
-    region.replaceChildren(registry_status, this._build_packs_block(), table);
+    const loaded_heading = document.createElement("h2");
+    loaded_heading.classList.add("pyc-admin__section-heading");
+    loaded_heading.textContent = "Loaded extensions";
+    region.replaceChildren(registry_status, this._build_packs_block(), loaded_heading, table);
     return;
   }
   /**

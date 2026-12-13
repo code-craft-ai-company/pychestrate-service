@@ -614,6 +614,7 @@ class PycProvisioningList extends HTMLElement {
         render: (run) => {
           const cell = document.createElement("span");
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-infra__run-link");
           link.setAttribute(
             "href",

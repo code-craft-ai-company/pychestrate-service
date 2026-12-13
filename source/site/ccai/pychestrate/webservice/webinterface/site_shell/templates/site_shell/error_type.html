@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ problem_type.slug }} · Error types · Pychestrate</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="/static/javascript/pyc-site-shell/theme-boot.js"></script>
     <link rel="stylesheet" href="/static/styles/pyc-tokens.css">
     <link rel="stylesheet" href="/static/styles/pyc-fragment.css">
     <style>
@@ -24,7 +25,7 @@
 </head>
 <body>
     <main class="pyc-admin-page-fragment error-type">
-        <p><a href="/errors">All error types</a></p>
+        <p><a href="/">&larr; Back to Pychestrate</a> &middot; <a href="/errors">All error types</a></p>
         <h1>{{ problem_type.title }}{% if problem_type.status %} <small>(HTTP {{ problem_type.status }})</small>{% endif %}</h1>
         <p><code>{{ problem_type.type }}</code></p>
         <h2>What it means</h2>

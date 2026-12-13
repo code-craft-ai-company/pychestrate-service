@@ -590,6 +590,7 @@ class PycClientDetail extends HTMLElement {
     const revoke_button = document.createElement("mj-button");
     revoke_button.classList.add("pyc-client-detail__button");
     revoke_button.setAttribute("type", "button");
+    revoke_button.setAttribute("variant", "danger");
     revoke_button.setAttribute("data-role", "revoke-action");
     revoke_button.textContent = "Revoke";
     hide_unless_may(revoke_button, "system:clients.write");

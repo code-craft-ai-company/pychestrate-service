@@ -721,8 +721,44 @@ function install_confirm_delegate(root) {
 
 // source/site/ccai/pychestrate/webservice/webinterface/static/javascript/pyc-site-shell/chrome/reveal-toggle.js
 var REVEAL_ATTRIBUTE = "data-reveal-for";
+var COPY_ATTRIBUTE = "data-copy-from";
 var BUSY_ATTRIBUTE = "data-busy-label";
 var INSTALLED_FLAG2 = "__pycRevealToggleInstalled";
+function copy_from_target(button) {
+  const target_id = button.getAttribute(COPY_ATTRIBUTE);
+  if (target_id === null || target_id.length === 0) {
+    return;
+  }
+  const source = document.getElementById(target_id);
+  if (source === null) {
+    return;
+  }
+  const text = (source.value !== void 0 && source.value !== null ? String(source.value) : source.textContent || "").trim();
+  if (text.length === 0) {
+    return;
+  }
+  const idle_label = button.dataset.pycCopyIdle || button.textContent || "Copy";
+  button.dataset.pycCopyIdle = idle_label;
+  const on_done = (label) => {
+    button.textContent = label;
+    window.setTimeout(() => {
+      button.textContent = idle_label;
+    }, 1800);
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(text).then(
+      () => {
+        on_done("Copied");
+      },
+      () => {
+        on_done("Copy failed");
+      }
+    );
+  } else {
+    on_done("Copy failed");
+  }
+  return;
+}
 function toggle_reveal(button) {
   const target_id = button.getAttribute(REVEAL_ATTRIBUTE);
   if (target_id === null || target_id.length === 0) {
@@ -766,6 +802,12 @@ function install_reveal_toggle(root) {
   target.addEventListener("click", (event) => {
     const origin = event.target;
     if (!(origin instanceof Element)) {
+      return;
+    }
+    const copy_button = origin.closest("[" + COPY_ATTRIBUTE + "]");
+    if (copy_button !== null) {
+      event.preventDefault();
+      copy_from_target(copy_button);
       return;
     }
     const button = origin.closest("[" + REVEAL_ATTRIBUTE + "]");
@@ -1446,6 +1488,13 @@ function build_recent_runs(runs) {
     link.href = "/runs/" + run_id;
     link.textContent = run_id.slice(0, 8);
     item.appendChild(link);
+    const job_name = typeof run.job_name === "string" && run.job_name.length > 0 ? run.job_name : typeof run.name === "string" && run.name.length > 0 ? run.name : "";
+    if (job_name.length > 0) {
+      const job_el = document.createElement("span");
+      job_el.classList.add("pyc-site-shell__recent-run-job");
+      job_el.textContent = job_name;
+      item.appendChild(job_el);
+    }
     const chip = document.createElement("mj-chip");
     chip.setAttribute("data-tone", run_tone(run.state));
     chip.textContent = String(run.state);

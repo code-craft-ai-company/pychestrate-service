@@ -668,6 +668,7 @@ var PycBuildsList = class extends HTMLElement {
     const trigger_button = document.createElement("mj-button");
     trigger_button.classList.add("pyc-builds__button");
     trigger_button.setAttribute("type", "button");
+    trigger_button.setAttribute("variant", "primary");
     trigger_button.setAttribute("data-role", "trigger-toggle");
     hide_unless_may(trigger_button, "system:builds.create");
     trigger_button.textContent = "Trigger Build";
@@ -807,6 +808,7 @@ var PycBuildsList = class extends HTMLElement {
       const message2 = document.createElement("span");
       message2.textContent = "No projects exist yet. Builds belong to a project, so create one first. ";
       const create = document.createElement("a");
+      create.style.color = "var(--pyc-color-accent-on-surface)";
       create.classList.add("pyc-builds__build-link");
       create.setAttribute("href", "/projects/create");
       create.setAttribute("data-role", "create-project");
@@ -1137,6 +1139,7 @@ var PycBuildsList = class extends HTMLElement {
         render: (build) => {
           const cell = document.createElement("span");
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-builds__build-link");
           link.setAttribute(
             "href",
@@ -1300,6 +1303,7 @@ var PycBuildsList = class extends HTMLElement {
     const submit_button = document.createElement("mj-button");
     submit_button.classList.add("pyc-builds__trigger");
     submit_button.setAttribute("type", "submit");
+    submit_button.setAttribute("variant", "primary");
     submit_button.setAttribute("data-role", "trigger-submit");
     submit_button.textContent = "Trigger Build";
     form.appendChild(submit_button);

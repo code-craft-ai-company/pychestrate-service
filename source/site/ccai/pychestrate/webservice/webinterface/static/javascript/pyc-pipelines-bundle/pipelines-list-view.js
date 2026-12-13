@@ -362,6 +362,7 @@ class PycPipelinesList extends HTMLElement {
     document_label.classList.add("pyc-pipelines__field", "pyc-pipelines__field--wide");
     const document_area = document.createElement("mj-textarea");
     document_area.setAttribute("label", "Pipeline document (YAML / JSON)");
+    document_area.setAttribute("rows", "8");
     document_area.classList.add("pyc-pipelines__textarea");
     document_area.setAttribute("data-role", "upsert-document");
     document_area.setAttribute(
@@ -794,6 +795,7 @@ class PycPipelinesList extends HTMLElement {
         render: (pipeline) => {
           const cell = document.createElement("span");
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-pipelines__pipeline-link");
           link.setAttribute(
             "href",

@@ -191,6 +191,8 @@ function on_shell_permissions_changed(listener) {
   cache.onPermissionsChanged(listener);
   return;
 }
+const RESOURCE_POOLS_PREVIEW_NOTE = "Preview: resources and pools can be managed here, but job dispatch does not allocate from them yet.";
+
 class PycResourcePools extends HTMLElement {
   _state;
   _pools;
@@ -352,6 +354,12 @@ class PycResourcePools extends HTMLElement {
     subtitle.classList.add("pyc-resources__subtitle");
     subtitle.textContent = "Resources and resource pools are project-scoped. Pick a project to list them.";
     root.appendChild(subtitle);
+    const preview = document.createElement("p");
+    preview.classList.add("pyc-resources__notice", "pyc-resources__notice--preview");
+    preview.setAttribute("data-role", "preview-notice");
+    preview.setAttribute("role", "note");
+    preview.textContent = RESOURCE_POOLS_PREVIEW_NOTE;
+    root.appendChild(preview);
     const filters = document.createElement("div");
     filters.classList.add("pyc-resources__filters");
     const project_region = document.createElement("div");
@@ -575,6 +583,7 @@ class PycResourcePools extends HTMLElement {
     form.appendChild(tags_label);
     const submit = document.createElement("mj-button");
     submit.classList.add("pyc-resources__button");
+    submit.setAttribute("variant", "primary");
     submit.setAttribute("type", "submit");
     submit.setAttribute("data-role", "create-submit");
     submit.textContent = "Create Pool";
@@ -836,7 +845,7 @@ class PycResourcePools extends HTMLElement {
       return;
     }
     if (this._pools.length === 0) {
-      const empty = build_empty_state({ class_name: "pyc-resources__status", role: "status", message: "No resource pools in this project", next_step: "Use the Create Pool form above to add one." });
+      const empty = build_empty_state({ class_name: "pyc-resources__status", role: "status", message: "No resource pools in this project.", next_step: "Use the Create Pool form above to add one." });
       region.replaceChildren(empty);
       this._render_pager();
       return;
@@ -859,6 +868,7 @@ class PycResourcePools extends HTMLElement {
         width: "12rem",
         render: (pool) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           const href = "/resource-pools/" + pool.pool_id + "?project_id=" + encodeURIComponent(pool.project_id);
           link.setAttribute("href", href);

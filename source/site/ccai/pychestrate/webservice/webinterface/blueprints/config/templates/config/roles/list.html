@@ -34,7 +34,7 @@
     <tbody>
         {% for role in roles %}
         <tr>
-            <td><a href="{{ url_for('config.role_detail', role_id=role.id) }}">{{ role.name }}</a></td>
+            <td style="white-space: nowrap;"><a href="{{ url_for('config.role_detail', role_id=role.id) }}">{{ role.name }}</a></td>
             <td>{{ role.description or '—' }}</td>
             <td>
                 {% if role.is_system %}

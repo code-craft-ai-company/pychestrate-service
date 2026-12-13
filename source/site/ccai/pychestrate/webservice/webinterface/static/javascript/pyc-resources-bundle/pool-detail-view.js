@@ -553,6 +553,7 @@ class PycPoolDetail extends HTMLElement {
       const delete_button = document.createElement("mj-button");
       delete_button.classList.add("pyc-resources__button");
       delete_button.setAttribute("type", "button");
+      delete_button.setAttribute("variant", "danger");
       delete_button.setAttribute("data-role", "delete-pool");
       delete_button.textContent = "Delete Pool";
       if (this._deleting === true) {
@@ -716,6 +717,7 @@ class PycPoolDetail extends HTMLElement {
         width: "14rem",
         render: (member) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           link.setAttribute(
             "href",
@@ -870,6 +872,7 @@ class PycPoolDetail extends HTMLElement {
       none.setAttribute("data-role", "add-resource-none");
       none.appendChild(document.createTextNode("Every resource in this project is already in this pool. "));
       const register = document.createElement("a");
+      register.style.color = "var(--pyc-color-accent-on-surface)";
       register.classList.add("pyc-resources__link");
       register.setAttribute("href", this._pools_list_href());
       register.textContent = "Register another device";

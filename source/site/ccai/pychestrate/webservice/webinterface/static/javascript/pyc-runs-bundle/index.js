@@ -921,6 +921,7 @@ var PycRunsList = class extends HTMLElement {
         expired_text.textContent = "Your session has expired \u2014 sign in again. ";
         error.appendChild(expired_text);
         const login_link = document.createElement("a");
+        login_link.style.color = "var(--pyc-color-accent-on-surface)";
         login_link.classList.add("pyc-runs-list__status-link");
         login_link.setAttribute("href", login_next_url());
         login_link.textContent = "Sign in";
@@ -967,6 +968,7 @@ var PycRunsList = class extends HTMLElement {
           ["/builds", "Open Builds", "start-builds"]
         ]) {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-runs-list__run-link");
           link.setAttribute("href", href);
           link.setAttribute("data-role", role);
@@ -1030,6 +1032,7 @@ var PycRunsList = class extends HTMLElement {
         render: (run) => {
           const cell = document.createElement("span");
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-runs-list__run-link");
           link.setAttribute("href", "/runs/" + run.run_id);
           link.textContent = run_title(run);

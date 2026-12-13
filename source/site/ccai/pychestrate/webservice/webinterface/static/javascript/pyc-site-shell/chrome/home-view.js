@@ -336,6 +336,16 @@ function build_recent_runs(runs) {
         link.textContent = run_id.slice(0, 8);
         item.appendChild(link);
 
+        const job_name = typeof run.job_name === "string" && run.job_name.length > 0
+            ? run.job_name
+            : (typeof run.name === "string" && run.name.length > 0 ? run.name : "");
+        if (job_name.length > 0) {
+            const job_el = document.createElement("span");
+            job_el.classList.add("pyc-site-shell__recent-run-job");
+            job_el.textContent = job_name;
+            item.appendChild(job_el);
+        }
+
         const chip = document.createElement("mj-chip");
         chip.setAttribute("data-tone", run_tone(run.state));
         chip.textContent = String(run.state);

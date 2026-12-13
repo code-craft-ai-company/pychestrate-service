@@ -272,6 +272,7 @@ class PycDashboardsList extends HTMLElement {
     const create_button = document.createElement("mj-button");
     create_button.classList.add("pyc-metrics__button");
     create_button.setAttribute("type", "button");
+    create_button.setAttribute("variant", "primary");
     create_button.setAttribute("data-role", "create-toggle");
     create_button.textContent = "Create Dashboard";
     create_button.addEventListener("click", () => {
@@ -566,6 +567,7 @@ class PycDashboardsList extends HTMLElement {
         width: "16rem",
         render: (dashboard) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-metrics__row-link");
           link.setAttribute("href", dashboard_href(dashboard.dashboard_id, this._state.projectId));
           link.textContent = dashboard.name;
@@ -616,6 +618,7 @@ class PycDashboardsList extends HTMLElement {
           const delete_button = document.createElement("mj-button");
           delete_button.classList.add("pyc-metrics__button");
           delete_button.setAttribute("type", "button");
+          delete_button.setAttribute("variant", "danger");
           delete_button.setAttribute("data-role", "delete-dashboard");
           delete_button.textContent = "Delete";
           delete_button.hidden = true;

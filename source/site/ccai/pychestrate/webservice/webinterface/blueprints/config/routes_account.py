@@ -32,7 +32,7 @@ __version__ = "1.0.0"
 from typing import Any, Callable, Dict, List, Optional
 
 from ccai.webworks.routing.request import Request
-from ccai.webworks.routing.response import Response
+from ccai.webworks.routing.response import RedirectResponse, Response
 
 from ccai.pychestrate.webservice.webinterface.foundation import (
     auth_guard,
@@ -63,10 +63,30 @@ from ccai.pychestrate.webservice.webinterface.site_shell import ui_profile as _u
 ACCOUNT_PATH: str = "/account"
 
 _ROUTE_TABLE = (
+    ("config.account_root", "", ("GET",)),
     ("config.account_preferences", "/preferences", ("GET", "POST")),
     ("config.account_preferences_reset", "/preferences/reset", ("POST",)),
     ("config.account_password", "/password", ("GET", "POST")),
 )
+
+
+def handle_account_root(request: Request) -> Response:
+    """
+        ``GET /account`` -- redirect to ``/account/preferences``.
+    """
+    auth = _resolve_authenticated_request(request=request)
+    if auth.redirect_response is not None:
+        return auth.redirect_response
+    try:
+        target = _url_for_module.url_for("config.account_preferences")
+        response = RedirectResponse(url=target, status_code=302)
+        _attach_session_to_response(response=response, session=auth.session)
+        return response
+    finally:
+        try:
+            auth.db_session.close()
+        except Exception:
+            pass
 
 
 def _surface_rows(profile: Any) -> List[Dict[str, Any]]:
@@ -306,6 +326,7 @@ def handle_account_password(request: Request) -> Response:
 
 
 _HANDLERS_BY_ENDPOINT: Dict[str, Callable[[Request], Response]] = {
+    "config.account_root": handle_account_root,
     "config.account_preferences": handle_account_preferences,
     "config.account_preferences_reset": handle_account_preferences_reset,
     "config.account_password": handle_account_password,

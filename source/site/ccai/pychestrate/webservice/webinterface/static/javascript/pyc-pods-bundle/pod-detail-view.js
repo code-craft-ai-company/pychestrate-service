@@ -232,6 +232,7 @@ class PycPodDetail extends HTMLElement {
     this._definition_status = 0;
     this._state_row = null;
     this._registration = null;
+    this._registration_404_history_len = null;
     this._registration_history = [];
     this._state_history = [];
     this._runtime_status = {
@@ -390,14 +391,11 @@ class PycPodDetail extends HTMLElement {
    * Each fetch's HTTP status is tracked so the sections can
    * render an honest error state instead of a fake empty one.
    */
-  async _refresh_runtime() {
+  async _refresh_runtime(options) {
+    const is_poll = options !== undefined && options !== null && options.isPoll === true;
     const state_promise = this._fetch_json(
       build_pod_state_url(this._project_id, this._pod_id),
       "state_fetch_failed"
-    );
-    const registration_promise = this._fetch_json(
-      build_pod_registration_url(this._project_id, this._pod_id),
-      "registration_fetch_failed"
     );
     const registrations_promise = this._fetch_json(
       build_pod_registrations_url(this._project_id, this._pod_id),
@@ -407,6 +405,13 @@ class PycPodDetail extends HTMLElement {
       build_pod_state_history_url(this._project_id, this._pod_id),
       "state_history_fetch_failed"
     );
+    const skip_reg_poll = is_poll === true && this._registration === null && this._registration_404_history_len !== null;
+    const registration_promise = skip_reg_poll === true
+      ? Promise.resolve(null)
+      : this._fetch_json(
+          build_pod_registration_url(this._project_id, this._pod_id),
+          "registration_fetch_failed"
+        );
     const envelopes = await Promise.all([
       state_promise,
       registration_promise,
@@ -414,7 +419,7 @@ class PycPodDetail extends HTMLElement {
       state_history_promise
     ]);
     const state_env = envelopes[0];
-    const registration_env = envelopes[1];
+    let registration_env = envelopes[1];
     const registrations_env = envelopes[2];
     const state_history_env = envelopes[3];
     this._runtime_status.state = state_env.status;
@@ -428,17 +433,33 @@ class PycPodDetail extends HTMLElement {
       this._state_row = null;
       this._transient = false;
     }
-    this._runtime_status.registration = registration_env.status;
-    if (registration_env.ok === true) {
-      this._registration = registration_env.body;
-    } else {
-      this._registration = null;
-    }
     this._runtime_status.registrations = registrations_env.status;
     if (registrations_env.ok === true && Array.isArray(registrations_env.body) === true) {
       this._registration_history = registrations_env.body;
     } else {
       this._registration_history = [];
+    }
+    // If we skipped the /registration fetch during a background poll,
+    // re-check it immediately when a new registration history row appears.
+    if (registration_env === null) {
+      if (this._registration_history.length !== this._registration_404_history_len) {
+        registration_env = await this._fetch_json(
+          build_pod_registration_url(this._project_id, this._pod_id),
+          "registration_fetch_failed"
+        );
+      } else {
+        registration_env = { ok: false, status: 404, body: null };
+      }
+    }
+    this._runtime_status.registration = registration_env.status;
+    if (registration_env.ok === true) {
+      this._registration = registration_env.body;
+      this._registration_404_history_len = null;
+    } else {
+      this._registration = null;
+      this._registration_404_history_len = registration_env.status === 404
+        ? this._registration_history.length
+        : null;
     }
     this._runtime_status.stateHistory = state_history_env.status;
     if (state_history_env.ok === true && Array.isArray(state_history_env.body) === true) {
@@ -611,7 +632,7 @@ class PycPodDetail extends HTMLElement {
       // becomes visible again.
       return;
     }
-    await this._refresh_runtime();
+    await this._refresh_runtime({ isPoll: true });
     this._render_stamp();
     this._render_body();
     this._update_poll_state();

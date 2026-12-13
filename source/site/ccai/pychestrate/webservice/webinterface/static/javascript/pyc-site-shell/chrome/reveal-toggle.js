@@ -14,8 +14,41 @@
 // action (a health probe, a fetch) cannot be triggered twice.
 
 const REVEAL_ATTRIBUTE = "data-reveal-for";
+const COPY_ATTRIBUTE = "data-copy-from";
 const BUSY_ATTRIBUTE = "data-busy-label";
 const INSTALLED_FLAG = "__pycRevealToggleInstalled";
+
+function copy_from_target(button) {
+    const target_id = button.getAttribute(COPY_ATTRIBUTE);
+    if (target_id === null || target_id.length === 0) {
+        return;
+    }
+    const source = document.getElementById(target_id);
+    if (source === null) {
+        return;
+    }
+    const text = (source.value !== undefined && source.value !== null ? String(source.value) : (source.textContent || "")).trim();
+    if (text.length === 0) {
+        return;
+    }
+    const idle_label = button.dataset.pycCopyIdle || button.textContent || "Copy";
+    button.dataset.pycCopyIdle = idle_label;
+    const on_done = (label) => {
+        button.textContent = label;
+        window.setTimeout(() => {
+            button.textContent = idle_label;
+        }, 1800);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(
+            () => { on_done("Copied"); },
+            () => { on_done("Copy failed"); }
+        );
+    } else {
+        on_done("Copy failed");
+    }
+    return;
+}
 
 function toggle_reveal(button) {
     const target_id = button.getAttribute(REVEAL_ATTRIBUTE);
@@ -64,6 +97,12 @@ function install_reveal_toggle(root) {
         if (!(origin instanceof Element)) {
             return;
         }
+        const copy_button = origin.closest("[" + COPY_ATTRIBUTE + "]");
+        if (copy_button !== null) {
+            event.preventDefault();
+            copy_from_target(copy_button);
+            return;
+        }
         const button = origin.closest("[" + REVEAL_ATTRIBUTE + "]");
         if (button === null) {
             return;
@@ -91,6 +130,7 @@ function install_reveal_toggle(root) {
 
 export {
     REVEAL_ATTRIBUTE,
+    COPY_ATTRIBUTE,
     BUSY_ATTRIBUTE,
     install_reveal_toggle
 };

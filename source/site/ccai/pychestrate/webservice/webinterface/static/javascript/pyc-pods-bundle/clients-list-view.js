@@ -873,6 +873,7 @@ class PycClientsList extends HTMLElement {
         width: "12rem",
         render: (client) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-clients-list__client-link");
           link.setAttribute("href", "/clients/" + client.client_id);
           link.textContent = short_id(client.client_id);

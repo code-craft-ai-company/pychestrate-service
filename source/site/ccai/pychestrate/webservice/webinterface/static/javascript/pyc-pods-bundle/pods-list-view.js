@@ -667,6 +667,7 @@ class PycPodsList extends HTMLElement {
         width: "12rem",
         render: (pod) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-pods-list__pod-link");
           const href = "/pods/" + pod.pod_id + "?project_id=" + encodeURIComponent(pod.project_id);
           link.setAttribute("href", href);

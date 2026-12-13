@@ -146,7 +146,7 @@ class PycAdminOverview extends HTMLElement {
     const refresh_button = document.createElement("mj-button");
     refresh_button.classList.add("pyc-admin__button");
     refresh_button.setAttribute("type", "button");
-    refresh_button.setAttribute("variant", "tertiary");
+    refresh_button.setAttribute("variant", "secondary");
     refresh_button.setAttribute("data-role", "refresh");
     refresh_button.textContent = "Refresh";
     refresh_button.addEventListener("click", () => {

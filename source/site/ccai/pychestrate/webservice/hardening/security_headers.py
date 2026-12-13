@@ -127,19 +127,36 @@ def install_csp_nonce_global(*, environment: Any) -> None:
     return
 
 
-def build_content_security_policy(*, nonce: str, framable: bool) -> str:
+#: Path prefix for the static Sphinx user guide, which includes a single
+#: inline searchbox-reveal snippet whose SHA-256 hash is permitted there.
+USER_GUIDE_PATH_PREFIX: str = "/docs/"
+SPHINX_SEARCHBOX_SCRIPT_HASH: str = "'sha256-zj7JiAWUmJUmuXstiRyFPrIwRDuFhv++7c0NjNrUxos='"
+
+
+def build_content_security_policy(
+        *,
+        nonce: str,
+        framable: bool,
+        extra_script_sources: Tuple[str, ...] = ()
+    ) -> str:
     """
         Build the Content-Security-Policy value for an HTML document.
 
         :param nonce: Per-response script nonce.
         :param framable: True for the embed views third-party pages
                          frame.
+        :param extra_script_sources: Optional extra ``script-src`` tokens
+                                     (e.g. a SHA-256 hash for a static
+                                     documentation snippet).
 
         :returns: Policy string.
     """
+    script_src = "script-src 'self' 'nonce-{}'".format(nonce)
+    if len(extra_script_sources) > 0:
+        script_src = script_src + " " + " ".join(extra_script_sources)
     directives = [
         "default-src 'self'",
-        "script-src 'self' 'nonce-{}'".format(nonce),
+        script_src,
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
@@ -192,9 +209,14 @@ def security_headers_for(
     added: List[Tuple[str, str]] = []
 
     if media_type == "text/html" and "content-security-policy" not in existing:
+        extra_scripts = (SPHINX_SEARCHBOX_SCRIPT_HASH,) if path.startswith(USER_GUIDE_PATH_PREFIX) else ()
         added.append((
             "Content-Security-Policy",
-            build_content_security_policy(nonce=nonce, framable=framable),
+            build_content_security_policy(
+                nonce=nonce,
+                framable=framable,
+                extra_script_sources=extra_scripts,
+            ),
         ))
     if framable is False and "x-frame-options" not in existing:
         added.append(("X-Frame-Options", "DENY"))

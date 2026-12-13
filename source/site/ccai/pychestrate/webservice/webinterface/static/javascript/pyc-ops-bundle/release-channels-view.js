@@ -191,6 +191,7 @@ class PycReleaseChannels extends HTMLElement {
     controls.classList.add("pyc-ops__controls");
     const publish_button = document.createElement("mj-button");
     publish_button.classList.add("pyc-ops__button");
+    publish_button.setAttribute("variant", "primary");
     publish_button.setAttribute("type", "button");
     publish_button.setAttribute("data-role", "publish-toggle");
     hide_unless_may(publish_button, "system:release_channels.write");
@@ -347,7 +348,10 @@ class PycReleaseChannels extends HTMLElement {
       return;
     }
     if (this._entries.length === 0) {
-      const empty = build_empty_state({ class_name: "pyc-ops__notice", message: "No Pychestrate updates published to any channel yet.", next_step: "Choose Publish Release above to publish one." });
+      const next_step = this._publishing.available === true
+        ? "Choose Publish Release above to publish one."
+        : "";
+      const empty = build_empty_state({ class_name: "pyc-ops__notice", message: "No Pychestrate updates published to any channel yet.", next_step });
       region.replaceChildren(empty);
       return;
     }

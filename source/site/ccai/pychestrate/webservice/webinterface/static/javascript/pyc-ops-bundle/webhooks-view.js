@@ -572,6 +572,7 @@ class PycWebhooks extends HTMLElement {
     const create_button = document.createElement("mj-button");
     create_button.classList.add("pyc-ops__button");
     create_button.setAttribute("type", "button");
+    create_button.setAttribute("variant", "primary");
     create_button.setAttribute("data-role", "inbound-create-toggle");
     hide_unless_may(create_button, "system:webhooks.write");
     create_button.textContent = "Create Integration";
@@ -1198,6 +1199,7 @@ class PycWebhooks extends HTMLElement {
     const create_button = document.createElement("mj-button");
     create_button.classList.add("pyc-ops__button");
     create_button.setAttribute("type", "button");
+    create_button.setAttribute("variant", "primary");
     create_button.setAttribute("data-role", "outbound-create-toggle");
     hide_unless_may(create_button, "system:webhooks.write");
     create_button.textContent = "Create Subscription";

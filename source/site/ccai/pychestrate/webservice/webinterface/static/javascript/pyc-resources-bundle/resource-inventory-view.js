@@ -255,6 +255,7 @@ class PycResourceInventory extends HTMLElement {
         width: "16rem",
         render: (resource) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           link.setAttribute("href", "/resource-pools/resources/" + resource.resource_id);
           link.textContent = resource.display_name && resource.display_name.length > 0 ? resource.display_name : resource.resource_id;

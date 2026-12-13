@@ -56,6 +56,7 @@ pyc-system-health {
     font-size: var(--pyc-font-size-h1, 1.75rem);
     font-weight: var(--pyc-font-weight-heading, 600);
     line-height: var(--pyc-line-height-heading, 1.25);
+    letter-spacing: -0.02em;
 }
 
 /* The page header: the title on the left, the page's own action (Refresh) on the right, on one line */
@@ -65,6 +66,8 @@ pyc-system-health {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--pyc-admin-divider);
 }
 
 .pyc-admin__subheading {
@@ -112,13 +115,16 @@ pyc-system-health {
 /* notices -- empty / loading / error states */
 .pyc-admin__notice {
     margin: 0;
-    padding: 0.75rem 1rem;
-    border-radius: 0.375rem;
-    background-color: var(--pyc-admin-surface-hover);
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--pyc-admin-border);
+    border-radius: 10px;
+    background-color: var(--pyc-admin-surface);
     color: var(--pyc-admin-fg-muted);
+    font-size: var(--pyc-font-size-small, 0.875rem);
 }
 
 .pyc-admin__notice--error {
+    border-color: transparent;
     background-color: var(--pyc-admin-error-surface);
     color: var(--pyc-admin-error-fg);
 }
@@ -173,10 +179,11 @@ pyc-system-health {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1rem;
+    padding: 1.125rem 1.25rem;
     border: 0.0625rem solid var(--pyc-admin-border);
-    border-radius: 0.5rem;
+    border-radius: 10px;
     background-color: var(--pyc-admin-surface);
+    box-shadow: var(--pyc-shadow-card);
 }
 
 .pyc-admin__tile-title {
@@ -229,28 +236,16 @@ pyc-system-health {
 .pyc-admin__table {
     display: block;
     width: 100%;
-    min-height: 24rem;
-    height: 60vh;
+    min-height: 0;
+    height: auto;
+    --mj-dt-body-max-height: 60vh;
     font-size: var(--pyc-font-size-small, 0.875rem);
 }
 
 .pyc-admin__table--embedded {
-    min-height: 12rem;
+    min-height: 0;
     height: auto;
-}
-
-.pyc-admin__table::part(header-cell),
-.pyc-admin__table::part(cell) {
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    border-bottom: 0.0625rem solid var(--pyc-admin-divider);
-    vertical-align: top;
-}
-
-.pyc-admin__table::part(header-cell) {
-    font-size: var(--pyc-font-size-meta, 0.75rem);
-    color: var(--pyc-admin-fg-muted);
-    font-weight: 600;
+    --mj-dt-body-max-height: 24rem;
 }
 
 .pyc-admin__table::part(row):hover {
@@ -327,10 +322,11 @@ pyc-system-health {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
-    padding: 0.875rem 1rem;
+    padding: 1rem 1.25rem;
     border: 0.0625rem solid var(--pyc-admin-border);
-    border-radius: 0.5rem;
+    border-radius: 10px;
     background-color: var(--pyc-admin-surface);
+    box-shadow: var(--pyc-shadow-card);
 }
 
 .pyc-admin__card-head {

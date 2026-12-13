@@ -35,5 +35,5 @@
     </form>
 </div>
 
-<p class="muted small mt">Stored as the global variable <code>{{ variable_name }}</code>. Users will be able to narrow their own view within this selection once per-user preferences ship.</p>
+<p class="muted small mt">Stored as the global variable <code>{{ variable_name }}</code>. Users can narrow their own view within this selection under <a href="{{ url_for('config.account_preferences') }}">Preferences</a>.</p>
 {% endblock %}

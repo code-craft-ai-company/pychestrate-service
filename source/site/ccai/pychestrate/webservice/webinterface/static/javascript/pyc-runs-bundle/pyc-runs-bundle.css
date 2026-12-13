@@ -47,16 +47,28 @@ pyc-runs-list {
 
 .pyc-runs-list__heading {
     margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--pyc-runs-divider);
     font-size: var(--pyc-font-size-h1, 1.75rem);
     font-weight: var(--pyc-font-weight-heading, 600);
     line-height: var(--pyc-line-height-heading, 1.25);
+    letter-spacing: -0.02em;
 }
 
 .pyc-runs-list__filters {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 1rem;
+    gap: 0.875rem 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--pyc-runs-border);
+    border-radius: 10px;
+    background-color: var(--pyc-runs-surface);
+    box-shadow: var(--pyc-shadow-card);
+}
+
+.pyc-runs-list__filters:empty {
+    display: none;
 }
 
 .pyc-runs-list__filter {
@@ -94,22 +106,10 @@ pyc-runs-list {
      * so the host needs a height for the body scroller. */
     display: block;
     width: 100%;
-    min-height: 24rem;
-    height: 60vh;
+    min-height: 0;
+    height: auto;
+    --mj-dt-body-max-height: 60vh;
     font-size: var(--pyc-font-size-small, 0.875rem);
-}
-
-.pyc-runs-list__table::part(header-cell) {
-    text-align: left;
-    padding: 0.5rem 0.75rem;
-    font-size: var(--pyc-font-size-meta, 0.75rem);
-    color: var(--pyc-runs-fg-muted);
-    border-bottom: 0.0625rem solid var(--pyc-runs-border);
-}
-
-.pyc-runs-list__table::part(cell) {
-    padding: 0.5rem 0.75rem;
-    border-bottom: 0.0625rem solid var(--pyc-runs-divider);
 }
 
 .pyc-runs-list__table::part(row):hover {
@@ -180,12 +180,19 @@ pyc-runs-list {
 
 .pyc-runs-list__status {
     margin: 0;
-    padding: 2rem 0;
+    padding: 2rem 1.5rem;
     text-align: center;
     color: var(--pyc-runs-fg-muted);
+    background-color: var(--pyc-runs-surface);
+    border: 1px dashed var(--pyc-color-border-strong, var(--pyc-runs-border));
+    border-radius: 10px;
+    font-size: var(--pyc-font-size-small, 0.875rem);
 }
 
 .pyc-runs-list__status--error {
+    border-style: solid;
+    border-color: transparent;
+    background-color: var(--pyc-runs-error-surface);
     color: var(--pyc-runs-error-fg);
 }
 
@@ -243,9 +250,12 @@ pyc-run-detail {
 
 .pyc-run-detail__heading {
     margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--pyc-runs-divider);
     font-size: var(--pyc-font-size-h1, 1.75rem);
     font-weight: var(--pyc-font-weight-heading, 600);
     line-height: var(--pyc-line-height-heading, 1.25);
+    letter-spacing: -0.02em;
 }
 
 .pyc-run-detail__back-link {
@@ -319,17 +329,24 @@ pyc-run-detail {
 .pyc-run-detail__body {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .pyc-run-detail__status {
     margin: 0;
-    padding: 2rem 0;
+    padding: 2rem 1.5rem;
     text-align: center;
     color: var(--pyc-runs-fg-muted);
+    background-color: var(--pyc-runs-surface);
+    border: 1px dashed var(--pyc-color-border-strong, var(--pyc-runs-border));
+    border-radius: 10px;
+    font-size: var(--pyc-font-size-small, 0.875rem);
 }
 
 .pyc-run-detail__status--error {
+    border-style: solid;
+    border-color: transparent;
+    background-color: var(--pyc-runs-error-surface);
     color: var(--pyc-runs-error-fg);
 }
 
@@ -338,7 +355,12 @@ pyc-run-detail {
 .pyc-run-detail__artifacts {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.875rem;
+    padding: 1.25rem;
+    border: 1px solid var(--pyc-runs-border);
+    border-radius: 10px;
+    background-color: var(--pyc-runs-surface);
+    box-shadow: var(--pyc-shadow-card);
 }
 
 .pyc-run-detail__id-row {
@@ -531,18 +553,32 @@ pyc-run-detail {
     font-variant-numeric: tabular-nums;
 }
 
-/* The CSV download beside Refresh: a link that looks like the page's quiet buttons. */
+/* The CSV download beside Refresh: outlined secondary button matching other export links. */
 .pyc-runs-list__export-link {
+    display: inline-flex;
+    align-items: center;
     align-self: flex-end;
-    margin-bottom: 0.5rem;
-    color: var(--pyc-runs-accent-on-surface, hsl(220, 75%, 40%));
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid var(--pyc-color-border-strong, var(--pyc-runs-border));
+    border-radius: 6px;
+    background-color: var(--pyc-runs-surface);
+    color: var(--pyc-runs-fg);
     font-size: var(--pyc-font-size-small, 0.875rem);
+    font-weight: 500;
+    line-height: 1.3;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .pyc-runs-list__export-link:hover {
-    text-decoration: underline;
+    background-color: var(--pyc-runs-surface-hover);
+    text-decoration: none;
+}
+
+.pyc-runs-list__export-link:focus-visible {
+    outline: var(--pyc-focus-ring);
+    outline-offset: 2px;
 }
 
 
@@ -550,7 +586,12 @@ pyc-run-detail {
 .pyc-run-detail__results {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.875rem;
+    padding: 1.25rem;
+    border: 1px solid var(--pyc-runs-border);
+    border-radius: 10px;
+    background-color: var(--pyc-runs-surface);
+    box-shadow: var(--pyc-shadow-card);
 }
 
 .pyc-run-detail__result-list {

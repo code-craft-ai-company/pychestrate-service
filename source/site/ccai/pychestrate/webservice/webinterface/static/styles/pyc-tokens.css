@@ -42,35 +42,44 @@
 :host,
 [data-theme="light"] {
     /* ---- Surfaces and text ---- */
-    --pyc-color-app-bg: hsl(210, 25%, 97%);
-    --pyc-color-surface: hsl(0, 0%, 100%);
-    --pyc-color-surface-elevated: hsl(0, 0%, 100%);
-    --pyc-color-surface-hover: hsla(0, 0%, 0%, 0.04);
-    --pyc-color-on-surface: hsl(210, 22%, 16%);
-    --pyc-color-on-surface-elevated: hsl(210, 22%, 16%);
-    --pyc-color-on-surface-muted: hsl(210, 10%, 38%);
-    --pyc-color-border: hsl(220, 60%, 88%);
-    --pyc-color-divider: hsla(0, 0%, 0%, 0.08);
-    --pyc-color-backdrop: hsla(217, 33%, 17%, 0.55);
+    --pyc-color-app-bg: #f4f6f9;
+    --pyc-color-surface: #ffffff;
+    --pyc-color-surface-elevated: #ffffff;
+    --pyc-color-surface-hover: rgba(15, 23, 42, 0.04);
+    --pyc-color-on-surface: #0f172a;
+    --pyc-color-on-surface-elevated: #0f172a;
+    --pyc-color-on-surface-muted: #475569;
+    --pyc-color-border: #e2e8f0;
+    --pyc-color-divider: rgba(15, 23, 42, 0.07);
+    --pyc-color-backdrop: rgba(15, 23, 42, 0.5);
+
+    /* Align mj-* component borders & subtle surfaces with the pyc slate palette */
+    --mj-border: #e2e8f0;
+    --mj-border-strong: #cbd5e1;
+    --mj-bg: #f4f6f9;
+    --mj-bg-subtle: #f8fafc;
+    --mj-bg-muted: #f1f5f9;
+    --mj-radius-md: 10px;
 
     /* ---- Accent (aligned to the mj accent ramp) ---- */
     --pyc-color-accent: #2563eb;
-    --pyc-color-accent-on-surface: #1d4fc4;
-    --pyc-color-accent-surface: rgba(37, 99, 235, 0.12);
-    --pyc-color-on-accent: hsl(0, 0%, 100%);
+    --pyc-color-accent-on-surface: #1d4ed8;
+    --pyc-color-accent-surface: rgba(37, 99, 235, 0.1);
+    --pyc-color-on-accent: #ffffff;
 
     /* ---- Semantic status ---- */
-    --pyc-color-success-surface: hsla(145, 63%, 42%, 0.16);
-    --pyc-color-on-success-surface: hsl(145, 63%, 24%);
-    --pyc-color-warning-surface: hsla(38, 100%, 67%, 0.2);
-    --pyc-color-on-warning-surface: hsl(32, 75%, 21%);
-    --pyc-color-error-surface: hsla(0, 72%, 51%, 0.14);
-    --pyc-color-on-error-surface: hsl(0, 72%, 34%);
+    --pyc-color-success-surface: rgba(22, 163, 74, 0.12);
+    --pyc-color-on-success-surface: #15803d;
+    --pyc-color-warning-surface: rgba(217, 119, 6, 0.13);
+    --pyc-color-on-warning-surface: #92400e;
+    --pyc-color-error-surface: rgba(220, 38, 38, 0.11);
+    --pyc-color-on-error-surface: #b91c1c;
 
     /* ---- Focus and elevation ---- */
     --pyc-focus-ring: 2px solid #4d83f7;
-    --pyc-shadow-elevated: 0 18px 48px hsla(217, 33%, 17%, 0.35);
-    --pyc-shadow-toast: 0 12px 32px hsla(217, 33%, 17%, 0.25);
+    --pyc-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --pyc-shadow-elevated: 0 18px 48px rgba(15, 23, 42, 0.28);
+    --pyc-shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.18);
 
     /* ---- Typography ---- */
     /*
@@ -135,34 +144,43 @@
     --mj-text-on-accent: var(--pyc-color-app-bg);
 
     /* ---- Surfaces and text ---- */
-    --pyc-color-app-bg: #14181f;
-    --pyc-color-surface: #232934;
-    --pyc-color-surface-elevated: #353c49;
-    --pyc-color-surface-hover: hsla(0, 0%, 100%, 0.06);
-    --pyc-color-on-surface: #f7f8fa;
-    --pyc-color-on-surface-elevated: #f7f8fa;
-    --pyc-color-on-surface-muted: #a9b0bf;
-    --pyc-color-border: #353c49;
-    --pyc-color-divider: hsla(0, 0%, 100%, 0.12);
-    --pyc-color-backdrop: rgba(0, 0, 0, 0.68);
+    --pyc-color-app-bg: #0f131a;
+    --pyc-color-surface: #181e27;
+    --pyc-color-surface-elevated: #212936;
+    --pyc-color-surface-hover: rgba(255, 255, 255, 0.05);
+    --pyc-color-on-surface: #f1f5f9;
+    --pyc-color-on-surface-elevated: #f8fafc;
+    --pyc-color-on-surface-muted: #94a3b8;
+    --pyc-color-border: #2a3342;
+    --pyc-color-divider: rgba(255, 255, 255, 0.08);
+    --pyc-color-backdrop: rgba(0, 0, 0, 0.72);
+
+    /* Align mj-* surfaces & borders with the refined dark slate palette */
+    --mj-bg: #0f131a;
+    --mj-surface: #181e27;
+    --mj-bg-subtle: #1d2531;
+    --mj-bg-muted: #242e3d;
+    --mj-border: #2a3342;
+    --mj-border-strong: #374254;
 
     /* ---- Accent (aligned to the mj accent ramp) ---- */
     --pyc-color-accent: #4d83f7;
     --pyc-color-accent-on-surface: #80a8ff;
-    --pyc-color-accent-surface: rgba(77, 131, 247, 0.2);
-    --pyc-color-on-accent: hsl(0, 0%, 100%);
+    --pyc-color-accent-surface: rgba(77, 131, 247, 0.18);
+    --pyc-color-on-accent: var(--pyc-color-app-bg);
 
     /* ---- Semantic status ---- */
-    --pyc-color-success-surface: #15301f;
-    --pyc-color-on-success-surface: hsl(145, 48%, 64%);
-    --pyc-color-warning-surface: #3a2a12;
-    --pyc-color-on-warning-surface: hsl(38, 82%, 66%);
-    --pyc-color-error-surface: #3a1b1b;
-    --pyc-color-on-error-surface: hsl(0, 82%, 74%);
+    --pyc-color-success-surface: #132c1d;
+    --pyc-color-on-success-surface: #6ee7a0;
+    --pyc-color-warning-surface: #352610;
+    --pyc-color-on-warning-surface: #f6c462;
+    --pyc-color-error-surface: #36181a;
+    --pyc-color-on-error-surface: #fca5a5;
 
     /* ---- Focus and elevation ---- */
     --pyc-focus-ring: 2px solid #80a8ff;
-    --pyc-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.6);
+    --pyc-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --pyc-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.65);
     --pyc-shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
@@ -174,34 +192,42 @@
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         /* ---- Surfaces and text ---- */
-        --pyc-color-app-bg: #14181f;
-        --pyc-color-surface: #232934;
-        --pyc-color-surface-elevated: #353c49;
-        --pyc-color-surface-hover: hsla(0, 0%, 100%, 0.06);
-        --pyc-color-on-surface: #f7f8fa;
-        --pyc-color-on-surface-elevated: #f7f8fa;
-        --pyc-color-on-surface-muted: #a9b0bf;
-        --pyc-color-border: #353c49;
-        --pyc-color-divider: hsla(0, 0%, 100%, 0.12);
-        --pyc-color-backdrop: rgba(0, 0, 0, 0.68);
+        --pyc-color-app-bg: #0f131a;
+        --pyc-color-surface: #181e27;
+        --pyc-color-surface-elevated: #212936;
+        --pyc-color-surface-hover: rgba(255, 255, 255, 0.05);
+        --pyc-color-on-surface: #f1f5f9;
+        --pyc-color-on-surface-elevated: #f8fafc;
+        --pyc-color-on-surface-muted: #94a3b8;
+        --pyc-color-border: #2a3342;
+        --pyc-color-divider: rgba(255, 255, 255, 0.08);
+        --pyc-color-backdrop: rgba(0, 0, 0, 0.72);
+
+        --mj-bg: #0f131a;
+        --mj-surface: #181e27;
+        --mj-bg-subtle: #1d2531;
+        --mj-bg-muted: #242e3d;
+        --mj-border: #2a3342;
+        --mj-border-strong: #374254;
 
         /* ---- Accent (aligned to the mj accent ramp) ---- */
         --pyc-color-accent: #4d83f7;
         --pyc-color-accent-on-surface: #80a8ff;
-        --pyc-color-accent-surface: rgba(77, 131, 247, 0.2);
-        --pyc-color-on-accent: hsl(0, 0%, 100%);
+        --pyc-color-accent-surface: rgba(77, 131, 247, 0.18);
+        --pyc-color-on-accent: var(--pyc-color-app-bg);
 
         /* ---- Semantic status ---- */
-        --pyc-color-success-surface: #15301f;
-        --pyc-color-on-success-surface: hsl(145, 48%, 64%);
-        --pyc-color-warning-surface: #3a2a12;
-        --pyc-color-on-warning-surface: hsl(38, 82%, 66%);
-        --pyc-color-error-surface: #3a1b1b;
-        --pyc-color-on-error-surface: hsl(0, 82%, 74%);
+        --pyc-color-success-surface: #132c1d;
+        --pyc-color-on-success-surface: #6ee7a0;
+        --pyc-color-warning-surface: #352610;
+        --pyc-color-on-warning-surface: #f6c462;
+        --pyc-color-error-surface: #36181a;
+        --pyc-color-on-error-surface: #fca5a5;
 
         /* ---- Focus and elevation ---- */
         --pyc-focus-ring: 2px solid #80a8ff;
-        --pyc-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.6);
+        --pyc-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+        --pyc-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.65);
         --pyc-shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 }

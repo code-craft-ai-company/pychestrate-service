@@ -442,6 +442,7 @@ class PycTestMetrics extends HTMLElement {
       notice.setAttribute("data-role", "empty-state");
       notice.appendChild(document.createTextNode("No test runs have reported results for this project yet, so there is nothing to measure. "));
       const link = document.createElement("a");
+      link.style.color = "var(--pyc-color-accent-on-surface)";
       link.classList.add("pyc-metrics__row-link");
       link.setAttribute("href", "/test-catalog?project_id=" + encodeURIComponent(this._state.projectId));
       link.setAttribute("data-role", "empty-next-step");
@@ -527,13 +528,48 @@ class PycTestMetrics extends HTMLElement {
   _build_duration_trend(runs) {
     const durations = [];
     const ordered = runs.slice().reverse();
+    let max_duration = 0;
     for (const run of ordered) {
       const value = run.duration_seconds;
-      durations.push(
-        typeof value === "number" && Number.isFinite(value) ? value : 0
-      );
+      const numeric = typeof value === "number" && Number.isFinite(value) ? value : 0;
+      durations.push(numeric);
+      if (numeric > max_duration) {
+        max_duration = numeric;
+      }
     }
     const fractions = compute_bar_fractions(durations);
+    const container = document.createElement("section");
+    container.classList.add("pyc-metrics__trend");
+    container.setAttribute("aria-label", "Run duration trend");
+
+    const header = document.createElement("div");
+    header.classList.add("pyc-metrics__trend-header");
+    const title = document.createElement("span");
+    title.classList.add("pyc-metrics__trend-title");
+    title.textContent = "Run duration (oldest \u2192 newest)";
+    header.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.classList.add("pyc-metrics__trend-meta");
+    const scale = document.createElement("span");
+    scale.classList.add("pyc-metrics__trend-scale");
+    scale.textContent = "Max: " + format_duration(max_duration);
+    meta.appendChild(scale);
+
+    const legend = document.createElement("span");
+    legend.classList.add("pyc-metrics__trend-legend");
+    const ok_swatch = document.createElement("span");
+    ok_swatch.classList.add("pyc-metrics__trend-legend-item");
+    ok_swatch.innerHTML = '<span class="pyc-metrics__trend-dot pyc-metrics__trend-dot--ok" aria-hidden="true"></span>Passed';
+    const err_swatch = document.createElement("span");
+    err_swatch.classList.add("pyc-metrics__trend-legend-item");
+    err_swatch.innerHTML = '<span class="pyc-metrics__trend-dot pyc-metrics__trend-dot--error" aria-hidden="true"></span>Has failures';
+    legend.appendChild(ok_swatch);
+    legend.appendChild(err_swatch);
+    meta.appendChild(legend);
+    header.appendChild(meta);
+    container.appendChild(header);
+
     const bars = document.createElement("div");
     bars.classList.add("pyc-metrics__bars");
     bars.setAttribute("data-role", "duration-trend");
@@ -547,11 +583,16 @@ class PycTestMetrics extends HTMLElement {
         bar.classList.add("pyc-metrics__bar--error");
       }
       const percent = Math.round(fraction * 100);
-      bar.style.height = String(Math.max(2, percent)) + "%";
-      bar.title = format_duration(durations[index]);
+      bar.style.height = String(Math.max(6, percent)) + "%";
+      const id_short = typeof run.run_id === "string" ? run.run_id.slice(0, 8) : "";
+      const passed_txt = typeof run.tests_passed === "number" && typeof run.tests_total === "number"
+        ? " \u00B7 " + String(run.tests_passed) + "/" + String(run.tests_total) + " passed"
+        : "";
+      bar.title = (id_short.length > 0 ? id_short + " \u00B7 " : "") + format_duration(durations[index]) + passed_txt;
       bars.appendChild(bar);
     }
-    return bars;
+    container.appendChild(bars);
+    return container;
   }
   _build_runs_table(runs) {
     const table = document.createElement("mj-data-table");
@@ -568,6 +609,7 @@ class PycTestMetrics extends HTMLElement {
         width: "10rem",
         render: (run) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-metrics__row-link");
           link.setAttribute("data-role", "run-link");
           link.setAttribute(

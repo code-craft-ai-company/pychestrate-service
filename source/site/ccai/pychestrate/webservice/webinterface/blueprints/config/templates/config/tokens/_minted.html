@@ -13,15 +13,24 @@
     <p class="strong text-danger mb-sm">
         Shown once &mdash; copy it now. The token cannot be displayed again.
     </p>
-    <label class="muted small" for="minted-token">API token:</label>
+    <div class="actions-row" style="justify-content: space-between; align-items: center;">
+        <label class="muted small" for="minted-token">API token:</label>
+        <button type="button" class="btn btn-sm btn-secondary" data-copy-from="minted-token">Copy</button>
+    </div>
     <pre class="command-box" id="minted-token">{{ minted.token }}</pre>
-    <p class="muted small">
-        Sign in the <code>pyc</code> command line (paste the token when it asks):
-    </p>
-    <pre class="command-box">{{ minted.login_command }}</pre>
-    <p class="muted small">
-        Or send it from any HTTP client as a bearer token:
-    </p>
-    <pre class="command-box">{{ minted.curl_command }}</pre>
+    <div class="actions-row" style="justify-content: space-between; align-items: center;">
+        <p class="muted small" style="margin: 0;">
+            Sign in the <code>pyc</code> command line (paste the token when it asks):
+        </p>
+        <button type="button" class="btn btn-sm btn-secondary" data-copy-from="minted-login-cmd">Copy</button>
+    </div>
+    <pre class="command-box" id="minted-login-cmd">{{ minted.login_command }}</pre>
+    <div class="actions-row" style="justify-content: space-between; align-items: center;">
+        <p class="muted small" style="margin: 0;">
+            Or send it from any HTTP client as a bearer token:
+        </p>
+        <button type="button" class="btn btn-sm btn-secondary" data-copy-from="minted-curl-cmd">Copy</button>
+    </div>
+    <pre class="command-box" id="minted-curl-cmd">{{ minted.curl_command }}</pre>
 </div>
 {% endif %}

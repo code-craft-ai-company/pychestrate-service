@@ -339,6 +339,7 @@ function on_shell_permissions_changed(listener) {
   cache.onPermissionsChanged(listener);
   return;
 }
+var RESOURCE_POOLS_PREVIEW_NOTE = "Preview: resources and pools can be managed here, but job dispatch does not allocate from them yet.";
 var PycResourcePools = class extends HTMLElement {
   _state;
   _pools;
@@ -500,6 +501,12 @@ var PycResourcePools = class extends HTMLElement {
     subtitle.classList.add("pyc-resources__subtitle");
     subtitle.textContent = "Resources and resource pools are project-scoped. Pick a project to list them.";
     root.appendChild(subtitle);
+    const preview = document.createElement("p");
+    preview.classList.add("pyc-resources__notice", "pyc-resources__notice--preview");
+    preview.setAttribute("data-role", "preview-notice");
+    preview.setAttribute("role", "note");
+    preview.textContent = RESOURCE_POOLS_PREVIEW_NOTE;
+    root.appendChild(preview);
     const filters = document.createElement("div");
     filters.classList.add("pyc-resources__filters");
     const project_region = document.createElement("div");
@@ -721,6 +728,7 @@ var PycResourcePools = class extends HTMLElement {
     form.appendChild(tags_label);
     const submit = document.createElement("mj-button");
     submit.classList.add("pyc-resources__button");
+    submit.setAttribute("variant", "primary");
     submit.setAttribute("type", "submit");
     submit.setAttribute("data-role", "create-submit");
     submit.textContent = "Create Pool";
@@ -981,7 +989,7 @@ var PycResourcePools = class extends HTMLElement {
       return;
     }
     if (this._pools.length === 0) {
-      const empty = build_empty_state({ class_name: "pyc-resources__status", role: "status", message: "No resource pools in this project", next_step: "Use the Create Pool form above to add one." });
+      const empty = build_empty_state({ class_name: "pyc-resources__status", role: "status", message: "No resource pools in this project.", next_step: "Use the Create Pool form above to add one." });
       region.replaceChildren(empty);
       this._render_pager();
       return;
@@ -1004,6 +1012,7 @@ var PycResourcePools = class extends HTMLElement {
         width: "12rem",
         render: (pool) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           const href = "/resource-pools/" + pool.pool_id + "?project_id=" + encodeURIComponent(pool.project_id);
           link.setAttribute("href", href);
@@ -1348,6 +1357,7 @@ var PycResourceInventory = class extends HTMLElement {
         width: "16rem",
         render: (resource) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           link.setAttribute("href", "/resource-pools/resources/" + resource.resource_id);
           link.textContent = resource.display_name && resource.display_name.length > 0 ? resource.display_name : resource.resource_id;
@@ -2079,6 +2089,7 @@ var PycPoolDetail = class extends HTMLElement {
       const delete_button = document.createElement("mj-button");
       delete_button.classList.add("pyc-resources__button");
       delete_button.setAttribute("type", "button");
+      delete_button.setAttribute("variant", "danger");
       delete_button.setAttribute("data-role", "delete-pool");
       delete_button.textContent = "Delete Pool";
       if (this._deleting === true) {
@@ -2242,6 +2253,7 @@ var PycPoolDetail = class extends HTMLElement {
         width: "14rem",
         render: (member) => {
           const link = document.createElement("a");
+          link.style.color = "var(--pyc-color-accent-on-surface)";
           link.classList.add("pyc-resources__link");
           link.setAttribute(
             "href",
@@ -2396,6 +2408,7 @@ var PycPoolDetail = class extends HTMLElement {
       none.setAttribute("data-role", "add-resource-none");
       none.appendChild(document.createTextNode("Every resource in this project is already in this pool. "));
       const register = document.createElement("a");
+      register.style.color = "var(--pyc-color-accent-on-surface)";
       register.classList.add("pyc-resources__link");
       register.setAttribute("href", this._pools_list_href());
       register.textContent = "Register another device";
