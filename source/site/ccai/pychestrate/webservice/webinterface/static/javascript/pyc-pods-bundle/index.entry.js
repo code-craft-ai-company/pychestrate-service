@@ -61,12 +61,20 @@ import {
   client_id_from_path,
   is_valid_client_id
 } from "./client-detail-view.js";
+import {
+  PycDevicesList,
+  connection_label,
+  device_state_tone,
+  is_bluetooth_device
+} from "./devices-list-view.js";
 const PODS_ROUTE = "/pods";
 const CLIENTS_ROUTE = "/clients";
+const DEVICES_ROUTE = "/devices";
 const PODS_LIST_TAG = "pyc-pods-list";
 const POD_DETAIL_TAG = "pyc-pod-detail";
 const CLIENTS_LIST_TAG = "pyc-clients-list";
 const CLIENT_DETAIL_TAG = "pyc-client-detail";
+const DEVICES_LIST_TAG = "pyc-devices-list";
 const PODS_STYLESHEET_HREF = "/static/javascript/pyc-pods-bundle/pyc-pods-bundle.css";
 function ensure_pods_stylesheet() {
   if (typeof document === "undefined") {
@@ -99,6 +107,9 @@ function define_pods_elements() {
   if (customElements.get(CLIENT_DETAIL_TAG) === void 0) {
     customElements.define(CLIENT_DETAIL_TAG, PycClientDetail);
   }
+  if (customElements.get(DEVICES_LIST_TAG) === void 0) {
+    customElements.define(DEVICES_LIST_TAG, PycDevicesList);
+  }
   return;
 }
 function classify_pods_route(path) {
@@ -117,6 +128,10 @@ function classify_pods_route(path) {
   }
   if (working === CLIENTS_ROUTE || working === CLIENTS_ROUTE + "/") {
     const rtnval2 = "clients-list";
+    return rtnval2;
+  }
+  if (working === DEVICES_ROUTE || working === DEVICES_ROUTE + "/") {
+    const rtnval2 = "devices-list";
     return rtnval2;
   }
   const pod_id = pod_id_from_path(working);
@@ -147,6 +162,10 @@ function tag_for_pods_route(route) {
   }
   if (route === "client-detail") {
     const rtnval2 = CLIENT_DETAIL_TAG;
+    return rtnval2;
+  }
+  if (route === "devices-list") {
+    const rtnval2 = DEVICES_LIST_TAG;
     return rtnval2;
   }
   const rtnval = "";
@@ -226,6 +245,7 @@ export {
   POD_STATES,
   PycClientDetail,
   PycClientsList,
+  PycDevicesList,
   PycPodDetail,
   PycPodsList,
   TERMINAL_POD_STATES,
@@ -252,11 +272,14 @@ export {
   clients_has_next_page,
   clients_has_previous_page,
   clients_load_message_for_status,
+  connection_label,
   define_pods_elements,
   detail_load_message_for_status,
+  device_state_tone,
   ensure_pods_stylesheet,
   extract_projects,
   format_clock_time,
+  is_bluetooth_device,
   is_terminal_pod_state,
   is_transient_pod_state,
   is_valid_client_id,

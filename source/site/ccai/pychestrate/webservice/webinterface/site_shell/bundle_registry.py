@@ -61,6 +61,12 @@ EXACT_BUNDLE_ROUTES: Dict[str, Tuple[str, ...]] = {
         "/admin/extensions",
         "/admin/system-health",
     ),
+    "/work-queues": (
+        "/work-queues",
+    ),
+    "/devices": (
+        "/devices",
+    ),
 }
 
 
@@ -296,6 +302,9 @@ def install_default_bundles() -> None:
     register_bundle(route_prefix="/admin", bundle_name="pyc-admin-bundle")
     register_bundle(route_prefix="/runs", bundle_name="pyc-runs-bundle")
     register_bundle(
+        route_prefix="/work-queues", bundle_name="pyc-runs-bundle"
+    )
+    register_bundle(
         route_prefix="/test-catalog", bundle_name="pyc-catalog-bundle"
     )
     register_bundle(route_prefix="/builds", bundle_name="pyc-builds-bundle")
@@ -323,6 +332,9 @@ def install_default_bundles() -> None:
     register_bundle(route_prefix="/pods", bundle_name="pyc-pods-bundle")
     register_bundle(
         route_prefix="/clients", bundle_name="pyc-pods-bundle"
+    )
+    register_bundle(
+        route_prefix="/devices", bundle_name="pyc-pods-bundle"
     )
     register_bundle(
         route_prefix="/resource-pools",

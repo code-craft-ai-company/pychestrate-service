@@ -45,8 +45,10 @@ __credits__ = []
 __version__ = "1.0.0"
 
 
+import uuid
+
 from datetime import datetime, timezone
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from ccai.errors.exceptions import SemanticError
 from ccai.webworks.routing.request import Request
@@ -64,6 +66,7 @@ from ccai.pychestrate.webservice.clients.enums import (
     RevocationReason,
 )
 from ccai.pychestrate.webservice.clients.exceptions import (
+    ClientAlreadyExistsError,
     ClientNotFoundError,
     InvalidAttributeValueError,
     UnknownAttributeKindError,
@@ -73,7 +76,13 @@ from ccai.pychestrate.webservice.clients.registry.service import (
     ClientView,
     get_client,
     list_clients,
+    register_client,
     update_attributes,
+)
+from ccai.pychestrate.webservice.clients.ssh_probe import (
+    DEFAULT_SSH_PORT,
+    SshProbeError,
+    probe_host_via_ssh,
 )
 from ccai.pychestrate.webservice.security.rbac import rbac_evaluator
 
@@ -577,6 +586,304 @@ def handle_update_client_attributes(request: Request) -> Response:
     return rtnval
 
 
+def _build_initial_attribute_updates(payload: Dict[str, Any]) -> List[AttributeUpdate]:
+    """
+        Extract optional typed attributes (``os``, ``cpu_arch``,
+        ``concurrency``, ``host_info``) from a client create payload.
+    """
+    updates: List[AttributeUpdate] = []
+    if isinstance(payload.get("os"), dict) and payload["os"].get("family") and payload["os"].get("version"):
+        updates.append(AttributeUpdate(
+            kind="os",
+            value={
+                "family": str(payload["os"]["family"]).strip().lower(),
+                "version": str(payload["os"]["version"]).strip()[:128],
+            },
+        ))
+    cpu_arch = payload.get("cpu_arch")
+    if isinstance(cpu_arch, str) and len(cpu_arch.strip()) > 0:
+        updates.append(AttributeUpdate(kind="cpu_arch", value=cpu_arch.strip().lower()))
+    if isinstance(payload.get("concurrency"), dict):
+        try:
+            max_runs = int(payload["concurrency"].get("max_runs", 4))
+            current_runs = int(payload["concurrency"].get("current_runs", 0))
+            updates.append(AttributeUpdate(
+                kind="concurrency",
+                value={"max_runs": max(0, max_runs), "current_runs": max(0, current_runs)},
+            ))
+        except (TypeError, ValueError):
+            pass
+    if isinstance(payload.get("host_info"), dict) and len(payload["host_info"]) > 0:
+        cleaned_host = dict(payload["host_info"])
+        # Never persist passwords in host_info
+        cleaned_host.pop("ssh_password", None)
+        cleaned_host.pop("password", None)
+        updates.append(AttributeUpdate(kind="host_info", value=cleaned_host))
+    return updates
+
+
+def handle_create_client(request: Request) -> Response:
+    """
+        ``POST /api/v1/clients`` — operator-initiated registration of a
+        client (either entered manually or populated from SSH probing).
+
+        :param request: Incoming webworks request.
+
+        :returns: JSON response (201) with the created client view dict.
+    """
+    try:
+        payload = _decode_json_or_abort(request=request)
+        db_session = _require_session(request=request)
+        _require_permission(
+            request=request,
+            db_session=db_session,
+            permission_key=CLIENTS_WRITE_PERMISSION_KEY,
+        )
+
+        raw_project_id = str(payload.get("project_id", "") or "").strip()
+        if len(raw_project_id) == 0:
+            _abort_problem(
+                request=request,
+                status=400,
+                detail="Field 'project_id' is required.",
+                extensions={"missing_fields": ["project_id"]},
+            )
+        try:
+            project_id = str(uuid.UUID(raw_project_id))
+        except (TypeError, ValueError, AttributeError):
+            _abort_problem(
+                request=request,
+                status=400,
+                detail="Field 'project_id' must be a valid UUID.",
+                extensions={"invalid_fields": ["project_id"]},
+            )
+            project_id = ""
+
+        pod_name = str(payload.get("pod_name", "") or "").strip()
+        if len(pod_name) == 0 or len(pod_name) > 128:
+            _abort_problem(
+                request=request,
+                status=400,
+                detail="Field 'pod_name' is required (1-128 characters).",
+                extensions={"invalid_fields": ["pod_name"]},
+            )
+
+        host_info = payload.get("host_info") if isinstance(payload.get("host_info"), dict) else {}
+        default_transport = "local" if host_info.get("probe_mode") == "local" else (
+            "ssh" if host_info.get("ssh_host") else "manual"
+        )
+        transport_name = str(payload.get("transport_name", "") or "").strip() or default_transport
+        agent_version = str(payload.get("agent_version", "") or "").strip() or None
+
+        attr_updates = _build_initial_attribute_updates(payload)
+
+        try:
+            client = register_client(
+                db_session=db_session,
+                project_id=project_id,
+                pod_name=pod_name,
+                bearer_token_hash=None,
+                agent_version=agent_version,
+                transport_name=transport_name,
+                commit=len(attr_updates) == 0,
+            )
+        except ClientAlreadyExistsError as xcpt:
+            _abort_problem(
+                request=request,
+                status=409,
+                detail=str(xcpt).splitlines()[0],
+                extensions={"project_id": project_id, "pod_name": pod_name},
+            )
+            client = None
+
+        if len(attr_updates) > 0:
+            try:
+                update_attributes(
+                    db_session=db_session,
+                    client_id=str(client.client_id),
+                    updates=attr_updates,
+                )
+            except (UnknownAttributeKindError, InvalidAttributeValueError) as xcpt:
+                try:
+                    db_session.rollback()
+                except Exception:
+                    pass
+                _abort_problem(
+                    request=request,
+                    status=400,
+                    detail=str(xcpt),
+                )
+
+        view = get_client(db_session=db_session, client_id=str(client.client_id))
+        rtnval: Response = JSONResponse(content=_view_to_dict(view), status_code=201)
+    except _ProblemAbort as xcpt:
+        rtnval = xcpt.response
+    return rtnval
+
+
+def handle_probe_client_ssh(request: Request) -> Response:
+    """
+        ``POST /api/v1/clients/probe-ssh`` — connect to a target host
+        over SSH (or probe the local host when ``mode="local"``) and
+        return detected OS, hardware, networking, and Bluetooth adapter
+        details to populate the Add Client form.
+    """
+    try:
+        payload = _decode_json_or_abort(request=request)
+        db_session = _require_session(request=request)
+        _require_permission(
+            request=request,
+            db_session=db_session,
+            permission_key=CLIENTS_WRITE_PERMISSION_KEY,
+        )
+
+        mode = str(payload.get("mode", "ssh") or "ssh").strip().lower()
+        host = str(payload.get("host", "") or "").strip()
+        port_raw = payload.get("port", DEFAULT_SSH_PORT)
+        try:
+            port = int(port_raw) if port_raw not in (None, "") else DEFAULT_SSH_PORT
+        except (TypeError, ValueError):
+            _abort_problem(
+                request=request, status=400, detail="SSH port must be an integer.",
+            )
+            port = DEFAULT_SSH_PORT
+        username = str(payload.get("username", "") or "").strip()
+        password = payload.get("password", None)
+        key_path = payload.get("key_path", None)
+
+        try:
+            detected = probe_host_via_ssh(
+                mode=mode,
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+                key_path=key_path,
+            )
+        except SshProbeError as xcpt:
+            _abort_problem(
+                request=request,
+                status=502,
+                detail=str(xcpt),
+                extensions={"mode": mode, "host": host},
+            )
+            detected = {}
+
+        rtnval: Response = JSONResponse(content=detected, status_code=200)
+    except _ProblemAbort as xcpt:
+        rtnval = xcpt.response
+    return rtnval
+
+
+def handle_reprobe_client_ssh(request: Request) -> Response:
+    """
+        ``POST /api/v1/clients/{client_id}/probe-ssh`` — re-probe an
+        existing client over SSH (or locally) and refresh its ``os``,
+        ``cpu_arch``, ``concurrency``, and ``host_info`` attributes.
+    """
+    client_id = request.path_params.get("client_id", "")
+    try:
+        try:
+            payload = request.json() or {}
+        except Exception:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+
+        db_session = _require_session(request=request)
+        _require_permission(
+            request=request,
+            db_session=db_session,
+            permission_key=CLIENTS_WRITE_PERMISSION_KEY,
+        )
+
+        try:
+            existing = get_client(db_session=db_session, client_id=client_id)
+        except ClientNotFoundError as xcpt:
+            _abort_problem(
+                request=request,
+                status=404,
+                detail=str(xcpt),
+                extensions={"client_id": client_id},
+            )
+            existing = None
+
+        saved_host_info = existing.attributes.get("host_info", {})
+        if not isinstance(saved_host_info, dict):
+            saved_host_info = {}
+
+        mode = str(
+            payload.get("mode") or saved_host_info.get("probe_mode") or (
+                "local" if existing.transport_name == "local" else "ssh"
+            )
+        ).strip().lower()
+        host = str(payload.get("host") or saved_host_info.get("ssh_host") or "").strip()
+        port_raw = payload.get("port") or saved_host_info.get("ssh_port") or DEFAULT_SSH_PORT
+        port = int(port_raw)
+        username = str(payload.get("username") or saved_host_info.get("ssh_user") or "").strip()
+        password = payload.get("password", None)
+        key_path = payload.get("key_path") or saved_host_info.get("ssh_key_path") or None
+
+        try:
+            detected = probe_host_via_ssh(
+                mode=mode,
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+                key_path=key_path,
+            )
+        except SshProbeError as xcpt:
+            _abort_problem(
+                request=request,
+                status=502,
+                detail=str(xcpt),
+                extensions={"client_id": client_id, "host": host},
+            )
+            detected = {}
+
+        merged_host_info = dict(saved_host_info)
+        merged_host_info.update({
+            "hostname": detected.get("hostname", ""),
+            "ssh_host": detected.get("ssh_host", host),
+            "ssh_port": detected.get("ssh_port", port),
+            "ssh_user": detected.get("ssh_user", username),
+            "ssh_key_path": detected.get("ssh_key_path", key_path or ""),
+            "probe_mode": detected.get("probe_mode", mode),
+            "os_pretty": detected.get("os_pretty", ""),
+            "kernel": detected.get("kernel", ""),
+            "cpu_model": detected.get("cpu_model", ""),
+            "cpu_cores": detected.get("cpu_cores", 0),
+            "memory_mb": detected.get("memory_mb", 0),
+            "disk_gb": detected.get("disk_gb", 0),
+            "ip_addresses": detected.get("ip_addresses", []),
+            "mac_addresses": detected.get("mac_addresses", []),
+            "bluetooth_adapters": detected.get("bluetooth_adapters", []),
+        })
+
+        updates = [
+            AttributeUpdate(kind="os", value=detected["os"]),
+            AttributeUpdate(kind="cpu_arch", value=detected["cpu_arch"]),
+            AttributeUpdate(kind="host_info", value=merged_host_info),
+        ]
+        if "concurrency" not in existing.attributes:
+            updates.append(AttributeUpdate(kind="concurrency", value=detected["concurrency"]))
+
+        update_attributes(
+            db_session=db_session,
+            client_id=client_id,
+            updates=updates,
+        )
+        refreshed = get_client(db_session=db_session, client_id=client_id)
+        rtnval: Response = JSONResponse(
+            content={"client": _view_to_dict(refreshed), "probe": detected},
+            status_code=200,
+        )
+    except _ProblemAbort as xcpt:
+        rtnval = xcpt.response
+    return rtnval
+
+
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
@@ -595,9 +902,16 @@ def register_clients_routes(*, app: Any, version_prefix: str) -> None:
     base = version_prefix + CLIENTS_PATH
 
     app.attach_route(base, methods=["GET"])(handle_list_clients)
+    app.attach_route(base, methods=["POST"])(handle_create_client)
+    app.attach_route(
+        base + "/probe-ssh", methods=["POST"]
+    )(handle_probe_client_ssh)
     app.attach_route(
         base + "/{client_id}", methods=["GET"]
     )(handle_read_client)
+    app.attach_route(
+        base + "/{client_id}/probe-ssh", methods=["POST"]
+    )(handle_reprobe_client_ssh)
     app.attach_route(
         base + "/{client_id}/revoke", methods=["POST"]
     )(handle_revoke_client)
@@ -614,7 +928,10 @@ __all__ = [
     "CLIENTS_WRITE_PERMISSION_KEY",
     "register_clients_routes",
     "handle_list_clients",
+    "handle_create_client",
+    "handle_probe_client_ssh",
     "handle_read_client",
+    "handle_reprobe_client_ssh",
     "handle_revoke_client",
     "handle_update_client_attributes",
 ]

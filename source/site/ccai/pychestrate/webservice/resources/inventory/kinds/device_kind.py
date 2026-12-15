@@ -37,6 +37,15 @@ DEVICE_ALLOWED_ATTRIBUTES: frozenset = frozenset((
     "model",
     "location",
     "notes",
+    "connection_type",
+    "bluetooth_address",
+    "bluetooth_type",
+    "rssi",
+    "paired",
+    "connected",
+    "discovered_by_client_id",
+    "discovered_by_pod_name",
+    "discovered_at",
 ))
 
 

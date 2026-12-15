@@ -21,6 +21,9 @@ from ccai.pychestrate.webservice.clients.registry.extensions.concurrency_attribu
 from ccai.pychestrate.webservice.clients.registry.extensions.cpu_arch_attribute import (
     CpuArchAttribute,
 )
+from ccai.pychestrate.webservice.clients.registry.extensions.host_info_attribute import (
+    HostInfoAttribute,
+)
 from ccai.pychestrate.webservice.clients.registry.extensions.os_kind_attribute import (
     OsKindAttribute,
 )
@@ -41,5 +44,8 @@ def register_builtin_extensions() -> None:
     )
     register_resource_extension(
         base_class=ClientAttributeExtension, extension=ConcurrencyAttribute,
+    )
+    register_resource_extension(
+        base_class=ClientAttributeExtension, extension=HostInfoAttribute,
     )
     return

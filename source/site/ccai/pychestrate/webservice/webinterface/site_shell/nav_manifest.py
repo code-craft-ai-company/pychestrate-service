@@ -212,6 +212,17 @@ NAV_ENTRIES: List[NavEntry] = [
         required_permissions=["system:runs.read"],
     ),
     NavEntry(
+        entry_id="orchestration.work-queues",
+        surfaces=('build', 'testing', 'rpa'),
+        label="Work Queues",
+        route="/work-queues",
+        group_id=GROUP_ORCHESTRATION,
+        required_permissions=[
+            "system:runs.read",
+            "system:pods.read",
+        ],
+    ),
+    NavEntry(
         entry_id="orchestration.builds",
         surfaces=('build',),
         label="Builds",
@@ -318,6 +329,13 @@ NAV_ENTRIES: List[NavEntry] = [
         route="/clients",
         group_id=GROUP_FLEET,
         required_permissions=["system:clients.read"],
+    ),
+    NavEntry(
+        entry_id="fleet.devices",
+        label="Devices",
+        route="/devices",
+        group_id=GROUP_FLEET,
+        required_permissions=["system:resources.read"],
     ),
     NavEntry(
         entry_id="fleet.resources",

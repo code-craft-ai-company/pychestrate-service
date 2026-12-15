@@ -132,6 +132,43 @@ def install_csp_nonce_global(*, environment: Any) -> None:
 USER_GUIDE_PATH_PREFIX: str = "/docs/"
 SPHINX_SEARCHBOX_SCRIPT_HASH: str = "'sha256-zj7JiAWUmJUmuXstiRyFPrIwRDuFhv++7c0NjNrUxos='"
 
+#: Path prefix for the admin-gated ``/xtest`` interactive component sandbox,
+#: which runs user-edited HTML/CSS/JS inside ``srcdoc`` preview iframes.
+XTEST_PATH_PREFIX: str = "/xtest"
+
+
+def _is_xtest_path(path: str) -> bool:
+    rtnval = path == XTEST_PATH_PREFIX or path.startswith(XTEST_PATH_PREFIX + "/")
+    return rtnval
+
+
+def build_xtest_content_security_policy() -> str:
+    """
+        Build the relaxed sandbox CSP used exclusively on ``/xtest``
+        routes so the interactive component sandbox (inlined page chrome
+        plus user-edited ``srcdoc`` preview documents) executes cleanly
+        without weakening the strict nonce-based CSP on the rest of the
+        application.
+
+        :returns: Policy string.
+    """
+    directives = [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "frame-src 'self' blob: data:",
+        "child-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+    rtnval = "; ".join(directives)
+    return rtnval
+
 
 def build_content_security_policy(
         *,
@@ -209,15 +246,16 @@ def security_headers_for(
     added: List[Tuple[str, str]] = []
 
     if media_type == "text/html" and "content-security-policy" not in existing:
-        extra_scripts = (SPHINX_SEARCHBOX_SCRIPT_HASH,) if path.startswith(USER_GUIDE_PATH_PREFIX) else ()
-        added.append((
-            "Content-Security-Policy",
-            build_content_security_policy(
+        if _is_xtest_path(path) is True:
+            csp_value = build_xtest_content_security_policy()
+        else:
+            extra_scripts = (SPHINX_SEARCHBOX_SCRIPT_HASH,) if path.startswith(USER_GUIDE_PATH_PREFIX) else ()
+            csp_value = build_content_security_policy(
                 nonce=nonce,
                 framable=framable,
                 extra_script_sources=extra_scripts,
-            ),
-        ))
+            )
+        added.append(("Content-Security-Policy", csp_value))
     if framable is False and "x-frame-options" not in existing:
         added.append(("X-Frame-Options", "DENY"))
     if "x-content-type-options" not in existing:
@@ -300,8 +338,10 @@ def wrap_wsgi_application_with_security_headers(
 
 __all__ = [
     "EMBED_PATH_PREFIX",
+    "XTEST_PATH_PREFIX",
     "HSTS_VALUE",
     "build_content_security_policy",
+    "build_xtest_content_security_policy",
     "csp_nonce",
     "install_csp_nonce_global",
     "new_csp_nonce",

@@ -241,6 +241,9 @@ from ccai.pychestrate.webservice.webinterface.blueprints.projects.routes import 
 from ccai.pychestrate.webservice.webinterface.blueprints.resources.routes import (
     register_resources_routes,
 )
+from ccai.pychestrate.webservice.webinterface.blueprints.xtest.routes import (
+    register_xtest_routes,
+)
 from ccai.pychestrate.webservice.webinterface.foundation.static_files import (
     configure_static_url_root,
     install_static_url_global,
@@ -599,6 +602,7 @@ def register_service_extensions() -> None:
     register_config_routes(app=app)
     register_resources_routes(app=app)
     register_projects_web_ui_routes(app=app)
+    register_xtest_routes(app=app)
 
     # Site-shell catch-all is registered LAST so every explicit
     # blueprint route wins the dispatcher match. The shell only

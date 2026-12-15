@@ -1,10 +1,13 @@
 import { PycRunsList } from "./runs-list-view.js";
 import { PycRunDetail, run_id_from_path } from "./run-detail-view.js";
+import { PycWorkQueues } from "./work-queues-view.js";
 const ORCHESTRATION_GROUP_ID = "orchestration";
 const RUNS_READ_PERMISSION = "system:runs.read";
 const RUNS_ROUTE = "/runs";
+const WORK_QUEUES_ROUTE = "/work-queues";
 const RUNS_LIST_TAG = "pyc-runs-list";
 const RUN_DETAIL_TAG = "pyc-run-detail";
+const WORK_QUEUES_TAG = "pyc-work-queues";
 const RUNS_STYLESHEET_HREF = "/static/javascript/pyc-runs-bundle/pyc-runs-bundle.css";
 function ensure_runs_stylesheet() {
   if (typeof document === "undefined") {
@@ -47,6 +50,9 @@ function define_runs_list_element() {
   if (customElements.get(RUN_DETAIL_TAG) === void 0) {
     customElements.define(RUN_DETAIL_TAG, PycRunDetail);
   }
+  if (customElements.get(WORK_QUEUES_TAG) === void 0) {
+    customElements.define(WORK_QUEUES_TAG, PycWorkQueues);
+  }
   return;
 }
 function classify_runs_route(path) {
@@ -61,6 +67,10 @@ function classify_runs_route(path) {
   }
   if (working === RUNS_ROUTE || working === RUNS_ROUTE + "/") {
     const rtnval2 = "list";
+    return rtnval2;
+  }
+  if (working === WORK_QUEUES_ROUTE || working === WORK_QUEUES_ROUTE + "/") {
+    const rtnval2 = "work-queues";
     return rtnval2;
   }
   const detail_id = run_id_from_path(working);
@@ -83,7 +93,12 @@ function mount_runs_view_if_active() {
   if (main === null) {
     return;
   }
-  const target_tag = route === "detail" ? RUN_DETAIL_TAG : RUNS_LIST_TAG;
+  let target_tag = RUNS_LIST_TAG;
+  if (route === "detail") {
+    target_tag = RUN_DETAIL_TAG;
+  } else if (route === "work-queues") {
+    target_tag = WORK_QUEUES_TAG;
+  }
   const existing = main.querySelector(target_tag);
   if (existing !== null) {
     return;
@@ -137,6 +152,7 @@ if (typeof window !== "undefined") {
 export {
   PycRunDetail2 as PycRunDetail,
   PycRunsList2 as PycRunsList,
+  PycWorkQueues,
   artifact_url,
   classify_runs_route,
   define_runs_list_element,

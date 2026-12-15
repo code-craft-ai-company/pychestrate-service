@@ -51,6 +51,9 @@ from ccai.pychestrate.webservice.webinterface.foundation import (
     form_errors,
     url_for as _url_for_module,
 )
+from ccai.pychestrate.webservice.webinterface.blueprints.xtest import (
+    routes as _xtest_routes,
+)
 from ccai.pychestrate.webservice.webinterface.site_shell import ui_profile as _ui_profile
 from ccai.pychestrate.webservice.webinterface.blueprints.config.routes import (
     CONFIG_PATH,
@@ -73,6 +76,7 @@ from ccai.pychestrate.webservice.webinterface.blueprints.config.routes import (
 #: interface behaves, and the page that owns it checks what it writes (specs/model-convergence.md, ADM-08).
 SYSTEM_OWNED_VARIABLES: Dict[str, Tuple[str, str]] = {
     _ui_profile.DEPLOYMENT_VARIABLE_NAME: ("config.ui_profile", "Interface profile"),
+    _xtest_routes.XTEST_ENABLED_VARIABLE_NAME: ("config.ui_profile", "Interface profile"),
 }
 
 

@@ -1039,6 +1039,11 @@ def register_resources_routes(*, app: Any, version_prefix: str) -> None:
         base + "/{resource_id}/usage-history", methods=["GET"],
     )(handle_list_resource_usage_history)
 
+    from ccai.pychestrate.webservice.resources.restapi.v1.devices_routes import (
+        register_devices_routes,
+    )
+    register_devices_routes(app=app, version_prefix=version_prefix)
+
     _LOGGER.info(
         "pychestrate.resources.routes registered: 7 routes under %s",
         base,

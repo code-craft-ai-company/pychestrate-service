@@ -45,6 +45,9 @@ from ccai.pychestrate.webservice.webinterface.blueprints.config.routes import (
     _resolve_authenticated_request,
     _wrap_admin_handler_in_shell,
 )
+from ccai.pychestrate.webservice.webinterface.blueprints.xtest import (
+    routes as _xtest_routes,
+)
 from ccai.pychestrate.webservice.webinterface.site_shell import ui_profile as _ui_profile
 
 
@@ -97,6 +100,13 @@ def _render_page(*, auth: Any, deployment: Any, status_code: int = 200) -> Respo
     context["variable_name"] = _ui_profile.DEPLOYMENT_VARIABLE_NAME
     context["enabled_count"] = len(deployment)
     context["surface_total"] = len(_ui_profile.SURFACE_ORDER)
+    xtest_enabled, xtest_source = _xtest_routes.resolve_xtest_status(
+        db_session=auth.db_session,
+    )
+    context["xtest_enabled"] = xtest_enabled
+    context["xtest_source"] = xtest_source
+    context["xtest_variable_name"] = _xtest_routes.XTEST_ENABLED_VARIABLE_NAME
+    context["xtest_runtime_env"] = _xtest_routes._resolve_runtime_environment()
     response = _render(template_name="config/ui_profile.html", context=context, status_code=status_code)
     _attach_session_to_response(response=response, session=auth.session)
     return response
@@ -126,6 +136,34 @@ def handle_ui_profile(request: Request) -> Response:
         if csrf_redirect is not None:
             _attach_session_to_response(response=csrf_redirect, session=auth.session)
             return csrf_redirect
+
+        if single_form.get("action") == "xtest":
+            desired = "xtest_enabled" in single_form
+            try:
+                saved_xtest = _xtest_routes.set_xtest_enabled(
+                    db_session=db_session,
+                    enabled=desired,
+                    actor_id=auth.user_id,
+                )
+            except Exception as exc:
+                flash.add_flash(
+                    session=auth.session,
+                    message="Error saving the XTest setting: {}".format(str(exc)),
+                    category=flash.CATEGORY_ERROR,
+                )
+                deployment = _ui_profile.resolve_deployment_surfaces(db_session=db_session, use_cache=False)
+                return _render_page(auth=auth, deployment=deployment, status_code=500)
+            msg = (
+                "XTest control harness enabled at /xtest."
+                if saved_xtest
+                else "XTest control harness disabled."
+            )
+            return _redirect_with_flash(
+                session=auth.session,
+                url=_url_for_module.url_for("config.ui_profile"),
+                message=msg,
+                category=flash.CATEGORY_SUCCESS,
+            )
 
         selected = list(multi_form.get("surfaces", []) or [])
         if len(selected) == 0 and "surfaces" in single_form:

@@ -7,7 +7,8 @@
  * free. No hardcoded colors, no absolute sizes (rem only).
  */
 
-pyc-runs-list {
+pyc-runs-list,
+pyc-work-queues {
     --pyc-runs-fg: var(--pyc-color-on-surface, hsl(210, 22%, 16%));
     --pyc-runs-fg-muted: var(--pyc-color-on-surface-muted, hsl(213, 8%, 47%));
     --pyc-runs-surface: var(--pyc-color-surface, hsl(0, 0%, 100%));
@@ -38,7 +39,8 @@ pyc-runs-list {
     font-size: var(--pyc-font-size-body, 1rem);
 }
 
-.pyc-runs-list {
+.pyc-runs-list,
+pyc-work-queues {
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -693,4 +695,125 @@ summary.pyc-run-detail__result-line {
     font-size: var(--pyc-font-size-meta, 0.75rem);
     color: var(--pyc-runs-fg-muted);
     overflow-wrap: anywhere;
+}
+
+/* ---- Work Queues view (<pyc-work-queues>) ---- */
+
+.pyc-work-queues {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0;
+}
+
+.pyc-work-queues__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--pyc-runs-divider);
+}
+
+.pyc-work-queues__title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pyc-work-queues__heading {
+    margin: 0;
+    font-size: var(--pyc-font-size-h1, 1.75rem);
+    font-weight: var(--pyc-font-weight-heading, 600);
+    line-height: var(--pyc-line-height-heading, 1.25);
+    letter-spacing: -0.02em;
+}
+
+.pyc-work-queues__subtitle {
+    margin: 0;
+    font-size: var(--pyc-font-size-small, 0.875rem);
+    color: var(--pyc-runs-fg-muted);
+}
+
+.pyc-work-queues__transport {
+    display: flex;
+    align-items: center;
+}
+
+.pyc-work-queues__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.875rem 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--pyc-runs-border);
+    border-radius: 10px;
+    background-color: var(--pyc-runs-surface);
+    box-shadow: var(--pyc-shadow-card);
+}
+
+.pyc-work-queues__status-region:empty {
+    display: none;
+}
+
+.pyc-work-queues__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.875rem;
+}
+
+.pyc-work-queues__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--pyc-runs-border);
+    border-radius: 10px;
+    background-color: var(--pyc-runs-surface);
+    box-shadow: var(--pyc-shadow-card);
+}
+
+.pyc-work-queues__card--ok {
+    background-color: var(--pyc-runs-ok-surface);
+}
+
+.pyc-work-queues__card--warn {
+    background-color: var(--pyc-runs-warn-surface);
+}
+
+.pyc-work-queues__card--error {
+    background-color: var(--pyc-runs-error-surface);
+}
+
+.pyc-work-queues__card-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pyc-runs-fg-muted);
+}
+
+.pyc-work-queues__card-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.pyc-work-queues__card-detail {
+    font-size: var(--pyc-font-size-meta, 0.75rem);
+    color: var(--pyc-runs-fg-muted);
+}
+
+.pyc-work-queues__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.pyc-work-queues__section-heading {
+    margin: 0;
+    font-size: var(--pyc-font-size-h3, 1.0625rem);
+    font-weight: 600;
 }

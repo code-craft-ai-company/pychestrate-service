@@ -35,10 +35,7 @@ AI based testing should run only the 'singlehost' tests tests with:
 When running tests you should create an output folder in order to be able to capture all the test run artifacts in an isolated folder.
 
 ## XTest Pages
-The '/xtest' control-test surface has been removed from the tree (the `webinterface/blueprints/xtest/` source was deleted; do not
-recreate it from stale bytecode). If a control-test surface is reintroduced, follow the pattern the removed one used: register it
-only when `_resolve_runtime_environment()` reports a debug/development environment, serve fixed no-backend JSON fixtures, and link
-every control test page from the base '/xtest' index.
+The `/xtest` control-test surface (`webinterface/blueprints/xtest/`) exercises `mj-*` and Pychestrate UI controls against fixed no-backend JSON fixtures under `/xtest/fixtures/{name}` and links every control page from `/xtest`. Administrators can enable or disable it at runtime in **Admin -> UI Profile** (`/admin/ui-profile`, persisted as `ui.xtest.enabled`); when unset, it falls back to `PYCHESTRATE_ENABLE_XTEST` and then defaults to enabled in `development`/`debug` and disabled in `staging`/`production`.
 
 
 ## Implementation

@@ -36,4 +36,47 @@
 </div>
 
 <p class="muted small mt">Stored as the global variable <code>{{ variable_name }}</code>. Users can narrow their own view within this selection under <a href="{{ url_for('config.account_preferences') }}">Preferences</a>.</p>
+
+{% set _xtest_enabled = xtest_enabled|default(false) %}
+{% set _xtest_source = xtest_source|default('runtime_default') %}
+{% set _xtest_variable_name = xtest_variable_name|default('ui.xtest.enabled') %}
+{% set _xtest_runtime_env = xtest_runtime_env|default('development') %}
+<div class="card narrow mt-lg">
+    <div class="actions-row" style="justify-content: space-between; margin-bottom: 0.75rem;">
+        <h2 style="margin: 0; font-size: 1.125rem;">Developer &amp; Control Testing</h2>
+        {% if _xtest_enabled %}
+        <span class="badge badge-success">Enabled</span>
+        {% else %}
+        <span class="badge badge-secondary">Disabled</span>
+        {% endif %}
+    </div>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="xtest">
+
+        <fieldset class="form-group pyc-choice-group" aria-describedby="xtest-setting-note">
+            <legend>XTest Control Harness (<code>/xtest</code>)</legend>
+            <div class="pyc-choice">
+                <input type="checkbox" id="xtest-enabled" name="xtest_enabled" value="1" {% if _xtest_enabled %}checked{% endif %}>
+                <label for="xtest-enabled">
+                    <span class="strong">Enable <code>/xtest</code> control-test surface</span>
+                    <span class="muted small">Exposes interactive UI component test pages and fixed no-database JSON fixtures at <code>/xtest</code>. Takes effect immediately without restarting the service.</span>
+                </label>
+            </div>
+        </fieldset>
+        <p class="form-text" id="xtest-setting-note">
+            Stored as the global variable <code>{{ _xtest_variable_name }}</code>.
+            Default for <code>{{ _xtest_runtime_env }}</code>: {% if _xtest_runtime_env in ['development', 'dev', 'debug'] %}enabled{% else %}disabled{% endif %}
+            ({% if _xtest_source == 'setting' %}currently controlled by administrator setting{% elif _xtest_source == 'env' %}currently set via PYCHESTRATE_ENABLE_XTEST{% else %}using runtime default{% endif %}).
+        </p>
+
+        <div class="actions-row mt-lg">
+            <button type="submit" class="btn btn-primary">{{ ui.icon("save") }} Save XTest setting</button>
+            {% if _xtest_enabled %}
+            <a href="/xtest" class="btn btn-secondary">Open /xtest &rarr;</a>
+            <a href="/xtest/flows" class="btn btn-secondary">Open Flow Studio &rarr;</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
 {% endblock %}

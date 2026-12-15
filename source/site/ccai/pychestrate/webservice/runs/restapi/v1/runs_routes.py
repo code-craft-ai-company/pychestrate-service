@@ -2680,6 +2680,10 @@ def register_runs_routes(*, app: Any, version_prefix: str) -> None:
     app.attach_route(
         base + "/{run_id}/cancel", methods=["POST"],
     )(handle_cancel_run)
+    from ccai.pychestrate.webservice.runs.restapi.v1.work_queues_routes import (  # noqa: E402
+        register_work_queues_routes,
+    )
+    register_work_queues_routes(app=app, version_prefix=version_prefix)
     return
 
 

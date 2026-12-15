@@ -3,6 +3,7 @@ import { show_toast } from "../shared/toast.js";
 import { state_label } from "../shared/run-labels.js";
 import { keep_list_state_on_back } from "../shared/view-state.js";
 import { confirm_action } from "../shared/confirm.js";
+import { message_with_detail, read_problem_detail } from "../shared/problem-detail.js";
 import { set_entity_title } from "../shared/page-title.js";
 import {
   announce_session_expired,
@@ -506,10 +507,56 @@ class PycClientDetail extends HTMLElement {
     }
     const fragment = document.createDocumentFragment();
     fragment.appendChild(this._build_summary(this._client));
+    const host_section = this._build_host_info(this._client);
+    if (host_section !== null) {
+      fragment.appendChild(host_section);
+    }
     fragment.appendChild(this._build_heartbeat(this._client));
     fragment.appendChild(this._build_capabilities(this._client));
     body.replaceChildren(fragment);
     return;
+  }
+  _build_host_info(client) {
+    const attrs = client && client.attributes ? client.attributes : {};
+    const host = attrs && typeof attrs.host_info === "object" && attrs.host_info !== null ? attrs.host_info : null;
+    if (host === null) {
+      return null;
+    }
+    const section = document.createElement("section");
+    section.classList.add("pyc-client-detail__host");
+    section.setAttribute("data-role", "host-info-section");
+    section.setAttribute("role", "region");
+    section.setAttribute("aria-label", "Host and hardware");
+    const heading = document.createElement("h2");
+    heading.classList.add("pyc-client-detail__section-heading");
+    heading.textContent = "Host & hardware";
+    section.appendChild(heading);
+
+    const grid = document.createElement("dl");
+    grid.classList.add("pyc-client-detail__grid");
+    this._append_field(grid, "Hostname", host.hostname || "");
+    const sshTarget = host.probe_mode === "local"
+      ? "Local host (this server)"
+      : host.ssh_host
+        ? (host.ssh_user ? host.ssh_user + "@" : "") + host.ssh_host + ":" + String(host.ssh_port || 22)
+        : "";
+    this._append_field(grid, "SSH connection", sshTarget);
+    const osLabel = host.os_pretty || (attrs.os && attrs.os.family ? attrs.os.family + " " + (attrs.os.version || "") : "");
+    this._append_field(grid, "Operating system", osLabel);
+    this._append_field(grid, "Kernel", host.kernel || "");
+    this._append_field(grid, "CPU architecture", typeof attrs.cpu_arch === "string" ? attrs.cpu_arch : "");
+    const cpuText = [host.cpu_cores ? String(host.cpu_cores) + " cores" : "", host.cpu_model || ""].filter(Boolean).join(" — ");
+    this._append_field(grid, "CPU", cpuText);
+    this._append_field(grid, "Memory", host.memory_mb ? (host.memory_mb / 1024).toFixed(1) + " GB (" + String(host.memory_mb) + " MB)" : "");
+    this._append_field(grid, "Root disk", host.disk_gb ? String(host.disk_gb) + " GB" : "");
+    this._append_field(grid, "IP addresses", Array.isArray(host.ip_addresses) ? host.ip_addresses.join(", ") : "");
+    this._append_field(grid, "MAC addresses", Array.isArray(host.mac_addresses) ? host.mac_addresses.join(", ") : "");
+    this._append_field(grid, "Bluetooth adapters", Array.isArray(host.bluetooth_adapters) && host.bluetooth_adapters.length > 0 ? host.bluetooth_adapters.join("; ") : "None detected");
+    if (host.notes) {
+      this._append_field(grid, "Notes", host.notes);
+    }
+    section.appendChild(grid);
+    return section;
   }
   /**
    * Resolve a project's display name from the cached projects
@@ -587,6 +634,34 @@ class PycClientDetail extends HTMLElement {
     const actions = document.createElement("span");
     actions.classList.add("pyc-client-detail__actions");
     actions.setAttribute("data-role", "client-actions");
+
+    const bt_button = document.createElement("mj-button");
+    bt_button.classList.add("pyc-client-detail__button");
+    bt_button.setAttribute("type", "button");
+    bt_button.setAttribute("variant", "secondary");
+    bt_button.setAttribute("data-role", "scan-bluetooth-action");
+    bt_button.textContent = "Scan Bluetooth";
+    bt_button.addEventListener("click", () => {
+      window.location.href = "/devices?client_id=" + encodeURIComponent(client.client_id) + "&project_id=" + encodeURIComponent(client.project_id) + "&scan=1";
+    });
+    actions.appendChild(bt_button);
+
+    const host = client.attributes && client.attributes.host_info ? client.attributes.host_info : null;
+    if (host && (host.probe_mode === "local" || host.ssh_host)) {
+      const reprobe_button = document.createElement("mj-button");
+      reprobe_button.classList.add("pyc-client-detail__button");
+      reprobe_button.setAttribute("type", "button");
+      reprobe_button.setAttribute("variant", "secondary");
+      reprobe_button.setAttribute("data-role", "reprobe-ssh-action");
+      reprobe_button.textContent = "Re-probe SSH";
+      hide_unless_may(reprobe_button, "system:clients.write");
+      reprobe_button.addEventListener("click", () => {
+        reprobe_button.toggleAttribute("disabled", true);
+        void this._on_reprobe(reprobe_button);
+      });
+      actions.appendChild(reprobe_button);
+    }
+
     const revoke_button = document.createElement("mj-button");
     revoke_button.classList.add("pyc-client-detail__button");
     revoke_button.setAttribute("type", "button");
@@ -605,6 +680,38 @@ class PycClientDetail extends HTMLElement {
     }
     actions.appendChild(revoke_button);
     return actions;
+  }
+  async _on_reprobe(button) {
+    let status = 0;
+    let detail = "";
+    try {
+      const response = await fetch(build_client_detail_url(this._client_id) + "/probe-ssh", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      });
+      status = response.status;
+      if (response.ok === false) {
+        detail = await read_problem_detail(response);
+      }
+    } catch (reason) {
+      detail = String(reason);
+    }
+    button.toggleAttribute("disabled", false);
+    if (status === 401) {
+      announce_session_expired();
+    }
+    if (status === 200) {
+      this._show_toast("Host info refreshed from client.", "ok");
+      await this._load(true);
+    } else {
+      this._show_toast(message_with_detail("Re-probe failed", detail, "Could not re-probe client (HTTP " + String(status) + ")."), "error");
+    }
+    return;
   }
   async _on_revoke(button) {
     const confirmed = await confirm_action(this, "Revoke client " + short_id(this._client_id) + "? The client's certificate is revoked and the pod it backs stops receiving work. This cannot be undone from this UI.", "Revoke client");

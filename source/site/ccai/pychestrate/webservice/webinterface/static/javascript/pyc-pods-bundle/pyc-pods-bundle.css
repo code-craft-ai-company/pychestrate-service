@@ -11,7 +11,8 @@
 pyc-pods-list,
 pyc-pod-detail,
 pyc-clients-list,
-pyc-client-detail {
+pyc-client-detail,
+pyc-devices-list {
     --pyc-fleet-fg: var(--pyc-color-on-surface, hsl(210, 22%, 16%));
     --pyc-fleet-fg-muted:
         var(--pyc-color-on-surface-muted, hsl(213, 8%, 47%));
@@ -46,7 +47,8 @@ pyc-client-detail {
 .pyc-pods-list,
 .pyc-pod-detail,
 .pyc-clients-list,
-.pyc-client-detail {
+.pyc-client-detail,
+.pyc-devices-list {
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -56,7 +58,8 @@ pyc-client-detail {
 .pyc-pods-list__heading,
 .pyc-pod-detail__heading,
 .pyc-clients-list__heading,
-.pyc-client-detail__heading {
+.pyc-client-detail__heading,
+.pyc-devices-list__heading {
     margin: 0;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--pyc-fleet-divider);
@@ -67,14 +70,16 @@ pyc-client-detail {
 }
 
 .pyc-pods-list__subtitle,
-.pyc-clients-list__subtitle {
+.pyc-clients-list__subtitle,
+.pyc-devices-list__subtitle {
     margin: 0;
     font-size: var(--pyc-font-size-small, 0.875rem);
     color: var(--pyc-fleet-fg-muted);
 }
 
 .pyc-pods-list__filters,
-.pyc-clients-list__filters {
+.pyc-clients-list__filters,
+.pyc-devices-list__filters {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -92,7 +97,8 @@ pyc-client-detail {
 }
 
 .pyc-pods-list__filter,
-.pyc-clients-list__filter {
+.pyc-clients-list__filter,
+.pyc-devices-list__filter {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -254,6 +260,7 @@ pyc-client-detail {
 .pyc-pod-detail__registration-history,
 .pyc-pod-detail__state-history,
 .pyc-client-detail__summary,
+.pyc-client-detail__host,
 .pyc-client-detail__heartbeat,
 .pyc-client-detail__capabilities {
     display: flex;
@@ -538,4 +545,205 @@ pyc-client-detail {
 
 .pyc-client-detail__pod-link:hover {
     text-decoration: underline;
+}
+
+/* ---- Add Client / Bluetooth Scan / Devices panels ---- */
+
+.pyc-fleet-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--pyc-fleet-border);
+    border-radius: 10px;
+    background-color: var(--pyc-fleet-surface);
+    box-shadow: var(--pyc-shadow-card);
+}
+
+.pyc-fleet-panel[hidden] {
+    display: none;
+}
+
+.pyc-fleet-panel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--pyc-fleet-divider);
+    padding-bottom: 0.75rem;
+}
+
+.pyc-fleet-panel__title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.pyc-fleet-panel__subtitle {
+    margin: 0.25rem 0 0;
+    font-size: var(--pyc-font-size-small, 0.875rem);
+    color: var(--pyc-fleet-fg-muted);
+}
+
+.pyc-fleet-panel__subbox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--pyc-fleet-border);
+    background-color: var(--pyc-fleet-neutral-surface);
+}
+
+.pyc-fleet-panel__subhead {
+    margin: 0;
+    font-size: 0.925rem;
+    font-weight: 600;
+}
+
+.pyc-fleet-panel__detected {
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    background-color: var(--pyc-fleet-ok-surface);
+    color: var(--pyc-fleet-ok-fg);
+    font-size: var(--pyc-font-size-small, 0.875rem);
+}
+
+.pyc-fleet-panel__detected[hidden] {
+    display: none;
+}
+
+.pyc-fleet-panel__details {
+    border: 1px solid var(--pyc-fleet-divider);
+    border-radius: 8px;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--pyc-fleet-neutral-surface);
+}
+
+.pyc-fleet-panel__details summary {
+    cursor: pointer;
+    font-size: var(--pyc-font-size-small, 0.875rem);
+    color: var(--pyc-fleet-fg-muted);
+    font-weight: 500;
+}
+
+.pyc-fleet-panel__details[open] summary {
+    margin-bottom: 0.75rem;
+}
+
+.pyc-fleet-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.pyc-fleet-form__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+.pyc-fleet-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pyc-fleet-form__field[hidden] {
+    display: none;
+}
+
+.pyc-fleet-form__label {
+    font-size: var(--pyc-font-size-meta, 0.75rem);
+    font-weight: 500;
+    color: var(--pyc-fleet-fg-muted);
+}
+
+.pyc-fleet-form__control {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid var(--pyc-fleet-border);
+    background-color: var(--pyc-fleet-surface);
+    color: var(--pyc-fleet-fg);
+    font-size: var(--pyc-font-size-small, 0.875rem);
+    font-family: inherit;
+}
+
+.pyc-fleet-form__control:focus {
+    outline: 2px solid var(--pyc-fleet-accent);
+    outline-offset: 1px;
+}
+
+.pyc-fleet-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pyc-fleet-form__hint {
+    margin: 0;
+    font-size: var(--pyc-font-size-small, 0.875rem);
+    color: var(--pyc-fleet-fg-muted);
+}
+
+.pyc-fleet-form__hint[data-tone="ok"] {
+    color: var(--pyc-fleet-ok-fg);
+}
+
+.pyc-fleet-form__hint[data-tone="error"],
+.pyc-fleet-form__error {
+    color: var(--pyc-fleet-error-fg);
+    font-size: var(--pyc-font-size-small, 0.875rem);
+}
+
+.pyc-devices-list__warning {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    background-color: var(--pyc-fleet-warn-surface);
+    color: var(--pyc-fleet-warn-fg);
+    font-size: var(--pyc-font-size-small, 0.875rem);
+}
+
+.pyc-devices-list__scan-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pyc-devices-list__scan-results[hidden] {
+    display: none;
+}
+
+.pyc-devices-list__scan-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--pyc-fleet-border);
+    border-radius: 8px;
+}
+
+.pyc-devices-list__scan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--pyc-font-size-small, 0.875rem);
+}
+
+.pyc-devices-list__scan-table th,
+.pyc-devices-list__scan-table td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--pyc-fleet-divider);
+}
+
+.pyc-devices-list__scan-table th {
+    font-size: var(--pyc-font-size-meta, 0.75rem);
+    color: var(--pyc-fleet-fg-muted);
+    background-color: var(--pyc-fleet-neutral-surface);
+}
+
+.pyc-mono {
+    font-family: var(--pyc-font-family-mono, monospace);
 }
